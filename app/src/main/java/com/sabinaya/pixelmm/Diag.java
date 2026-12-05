@@ -38,12 +38,12 @@ final class Diag {
         log(t);
     }
 
-    static void summary(int active, int total) {
-        log("summary " + active + "/" + total + " active"
+        static void summary(int attached, int total) {
+        log("summary " + attached + "/" + total + " attached"
+                + " version=" + BuildConfig.VERSION_NAME
                 + " sdk=" + Build.VERSION.SDK_INT
                 + " build=" + Build.DISPLAY);
-    }
-
+        }
     static void log(String message) {
         XposedBridge.log(PREFIX + message);
     }

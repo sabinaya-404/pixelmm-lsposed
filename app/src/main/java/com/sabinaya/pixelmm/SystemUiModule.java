@@ -27,12 +27,12 @@ final class SystemUiModule {
     static void install(XC_LoadPackage.LoadPackageParam lpparam) {
         ClassLoader cl = lpparam.classLoader;
 
-        int active = 0;
-        if (hookSeekBarObserver(cl)) active++;   // install the drawable + padding
-        if (hookOnChanged(cl)) active++;         // animate while playing
-        if (hookRoundCaps(cl)) active++;         // round the right end
+        int attached = 0;
+        if (hookSeekBarObserver(cl)) attached++;   // install the drawable + padding
+        if (hookOnChanged(cl)) attached++;         // animate while playing
+        if (hookRoundCaps(cl)) attached++;         // round the right end
 
-        Diag.summary(active, 3);
+        Diag.summary(attached, 3);
     }
 
     private static boolean hookSeekBarObserver(ClassLoader cl) {
