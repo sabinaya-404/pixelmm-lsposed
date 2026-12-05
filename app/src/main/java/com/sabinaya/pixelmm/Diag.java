@@ -1,0 +1,70 @@
+package com.sabinaya.pixelmm;
+
+import android.os.Build;
+
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
+import de.robv.android.xposed.XposedBridge;
+
+/**
+ * Structured diagnostics for PixelMM.
+ *
+ * <p>Installation always reports one line per hook plus a summary, so a partially working
+ * install is obvious from the log. Failures inside hooks that run many times per second are
+ * de-duplicated per hook and target instead of being silenced by one shared flag.
+ */
+final class Diag {
+
+    private static final String PREFIX = "PixelMM: ";
+
+    private static final Set<String> ONCE_KEYS = ConcurrentHashMap.newKeySet();
+
+    private Diag() {
+    }
+
+    static void ok(String hook, String detail) {
+        log("hook=" + hook + " ok " + detail);
+    }
+
+    static void fail(String hook, String target, Throwable t) {
+        log("hook=" + hook + " failed target=" + target + " exception=" + describe(t));
+        log(t);
+    }
+
+    static void failureOnce(String hook, String target, Throwable t) {
+        if (!markOnce(key(hook, target))) return;
+        log("hook=" + hook + " runtime failure target=" + target + " exception=" + describe(t));
+        log(t);
+    }
+
+    static void summary(int active, int total) {
+        log("summary " + active + "/" + total + " active"
+                + " sdk=" + Build.VERSION.SDK_INT
+                + " build=" + Build.DISPLAY);
+    }
+
+    static void log(String message) {
+        XposedBridge.log(PREFIX + message);
+    }
+
+    static void log(Throwable t) {
+        XposedBridge.log(t);
+    }
+
+    /** De-duplication key: one bucket per hook and target, never shared across hooks. */
+    static String key(String hook, String target) {
+        return hook + '/' + target;
+    }
+
+    /** Returns true only the first time this exact key is seen. */
+    static boolean markOnce(String key) {
+        return ONCE_KEYS.add(key);
+    }
+
+    private static String describe(Throwable t) {
+        if (t == null) return "none";
+        String message = t.getMessage();
+        return t.getClass().getName() + (message == null ? "" : ": " + message);
+    }
+}

@@ -1,0 +1,43 @@
+package com.sabinaya.pixelmm;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertTrue;
+
+import org.junit.Test;
+
+public class DiagTest {
+
+    @Test
+    public void repeatedFailureForTheSameHookAndTargetIsDeduplicated() {
+        String key = Diag.key("animate", "method SquigglyProgress#setAnimate(boolean)");
+
+        assertTrue(Diag.markOnce(key));
+        assertFalse(Diag.markOnce(key));
+        assertFalse(Diag.markOnce(key));
+    }
+
+    @Test
+    public void differentHooksAreNotSilencedByEachOther() {
+        String target = "method SquigglyProgress#draw(Canvas)";
+
+        assertNotEquals(Diag.key("animate", target), Diag.key("roundcap", target));
+
+        assertTrue(Diag.markOnce(Diag.key("animate", target)));
+        assertTrue(Diag.markOnce(Diag.key("roundcap", target)));
+        assertFalse(Diag.markOnce(Diag.key("animate", target)));
+    }
+
+    @Test
+    public void differentTargetsWithinOneHookAreIndependent() {
+        String seekBar = "field MediaViewHolder#seekBar";
+        String strokeWidth = "field SquigglyProgress#strokeWidth";
+
+        assertEquals("drawable/" + seekBar, Diag.key("drawable", seekBar));
+
+        assertTrue(Diag.markOnce(Diag.key("drawable", seekBar)));
+        assertTrue(Diag.markOnce(Diag.key("drawable", strokeWidth)));
+        assertFalse(Diag.markOnce(Diag.key("drawable", seekBar)));
+    }
+}
