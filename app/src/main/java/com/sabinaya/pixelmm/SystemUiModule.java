@@ -35,6 +35,16 @@ final class SystemUiModule {
         Diag.summary(attached, 3);
     }
 
+    /** Routes a runtime callback failure to the circuit breaker and the deduped log. */
+    private static void onRuntimeFailure(String hook, String target, Throwable t) {
+        boolean tripped = FailureGuard.recordFailure(hook);
+        Diag.failureOnce(hook, target, t);
+        if (tripped) {
+            Diag.log("hook=" + hook + " auto-disabled after "
+                    + FailureGuard.MAX_RUNTIME_FAILURES_PER_HOOK + " runtime failures");
+        }
+    }
+
     private static boolean hookSeekBarObserver(ClassLoader cl) {
         final String constructor = MEDIA + "SeekBarObserver";
         try {
@@ -45,11 +55,12 @@ final class SystemUiModule {
                     new XC_MethodHook() {
                         @Override
                         protected void beforeHookedMethod(MethodHookParam param) {
+                            if (FailureGuard.isDisabled("drawable")) return;
                             SeekBar bar;
                             try {
                                 bar = (SeekBar) XposedHelpers.getObjectField(param.args[0], "seekBar");
                             } catch (Throwable t) {
-                                Diag.failureOnce("drawable", "field MediaViewHolder#seekBar", t);
+                                onRuntimeFailure("drawable", "field MediaViewHolder#seekBar", t);
                                 return;
                             }
 
@@ -59,18 +70,19 @@ final class SystemUiModule {
                                             (Drawable) XposedHelpers.newInstance(squiggly));
                                 }
                             } catch (Throwable t) {
-                                Diag.failureOnce("drawable",
+                                onRuntimeFailure("drawable",
                                         "callback SeekBarObserver ctor, before: drawable swap", t);
                             }
                         }
 
                         @Override
                         protected void afterHookedMethod(MethodHookParam param) {
+                            if (FailureGuard.isDisabled("drawable")) return;
                             SeekBar bar;
                             try {
                                 bar = (SeekBar) XposedHelpers.getObjectField(param.args[0], "seekBar");
                             } catch (Throwable t) {
-                                Diag.failureOnce("drawable", "field MediaViewHolder#seekBar", t);
+                                onRuntimeFailure("drawable", "field MediaViewHolder#seekBar", t);
                                 return;
                             }
 
@@ -85,7 +97,7 @@ final class SystemUiModule {
                                 bar.setPadding(bar.getPaddingLeft() + pad, bar.getPaddingTop(),
                                         bar.getPaddingRight() + pad, bar.getPaddingBottom());
                             } catch (Throwable t) {
-                                Diag.failureOnce("drawable",
+                                onRuntimeFailure("drawable",
                                         "callback SeekBarObserver ctor, after: pad drawable", t);
                             }
                         }
@@ -119,6 +131,7 @@ final class SystemUiModule {
                     new XC_MethodHook() {
                         @Override
                         protected void afterHookedMethod(MethodHookParam param) {
+                            if (FailureGuard.isDisabled("animate")) return;
                             boolean wave;
                             try {
                                 Object progress = param.args[0];
@@ -126,7 +139,7 @@ final class SystemUiModule {
                                         && fPlaying.getBoolean(progress)
                                         && !fScrubbing.getBoolean(progress);
                             } catch (Throwable t) {
-                                Diag.failureOnce("animate",
+                                onRuntimeFailure("animate",
                                         "fields SeekBarViewModel$Progress#{enabled,playing,scrubbing}", t);
                                 return;
                             }
@@ -138,7 +151,7 @@ final class SystemUiModule {
                                     setAnimate.invoke(d, wave);
                                 }
                             } catch (Throwable t) {
-                                Diag.failureOnce("animate",
+                                onRuntimeFailure("animate",
                                         "callback onChanged, after: resolve seekbar and setAnimate", t);
                             }
                         }
@@ -170,6 +183,7 @@ final class SystemUiModule {
                     new XC_MethodHook() {
                         @Override
                         protected void afterHookedMethod(MethodHookParam param) {
+                            if (FailureGuard.isDisabled("roundcap")) return;
                             try {
                                 Drawable d = (Drawable) param.thisObject;
                                 Canvas c = (Canvas) param.args[0];
@@ -185,7 +199,7 @@ final class SystemUiModule {
                                 c.drawCircle(b.right, cy, r, cap);
                                 c.restore();
                             } catch (Throwable t) {
-                                Diag.failureOnce("roundcap",
+                                onRuntimeFailure("roundcap",
                                         "callback SquigglyProgress#draw, after: round cap", t);
                             }
                         }
