@@ -2,7 +2,7 @@
 
 An LSPosed module that gives the HyperOS media player the Pixel-style squiggly progress bar.
 
-**Status:** First release available (`v0.1.0`). Tested on one device and ROM.
+**Status:** Latest release `v0.2.1`. Verified by the maintainer on one device and ROM; reports from other devices are welcome (see below).
 
 ## What it does
 
@@ -50,11 +50,19 @@ Control Center: Not tested. Its media controls are implemented separately in `Mi
 
 Other devices and builds have not been tested and may not work.
 
+### Community reports
+
+Devices and ROMs that users have actually tried (newest first). `profile=baseline` in the log summary means SDK 33, the maintainer-verified configuration above; `profile=unknown` means an untested SDK — reports for those are especially useful.
+
+| Device | ROM | Android | Result | Summary line |
+| --- | --- | --- | --- | --- |
+| — | — | — | No community reports yet. | — |
+
 ## Install
 
 Requires Magisk with Zygisk enabled and LSPosed (Zygisk build).
 
-**Download:** [PixelMM 0.1.0](https://github.com/sabinaya-404/pixelmm-lsposed/releases/tag/v0.1.0)
+**Download:** [Latest release](https://github.com/sabinaya-404/pixelmm-lsposed/releases/latest)
 
 1. Download and install the APK from the Releases page.
 2. Open LSPosed Manager.
@@ -73,6 +81,49 @@ cd pixelmm-lsposed
 ```
 
 The debug APK will be available at `app/build/outputs/apk/debug/app-debug.apk`.
+
+### Release build
+
+Release builds are signed with a keystore configured in `local.properties` (this file is gitignored and must never be committed). It must define:
+
+```properties
+RELEASE_STORE_FILE=<path to your .jks/.keystore>
+RELEASE_KEY_ALIAS=<key alias>
+RELEASE_STORE_PASSWORD=<store password>
+RELEASE_KEY_PASSWORD=<key password>
+```
+
+`verifyReleaseSigning` runs automatically before packaging and fails the build with the missing property names if any of these are absent or the keystore file does not exist.
+
+```bash
+./gradlew assembleRelease
+```
+
+On Windows use `gradlew.bat assembleRelease` instead. The signed APK will be available at `app/build/outputs/apk/release/app-release.apk`. Rename it to `PixelMM-v<versionName>.apk` (for example `PixelMM-v0.2.1.apk`) before attaching it to a GitHub release, matching the assets of previous releases.
+
+## Test on your device and report back
+
+PixelMM is verified only on the device and ROM listed under "Tested on" above. Testing on other devices/ROMs — and reporting the result either way — is the fastest way to widen support. Failed hooks never crash SystemUI: a hook that cannot attach is skipped and the rest still install.
+
+1. Install the latest release APK, enable PixelMM in LSPosed Manager with **System UI** in scope, and reboot.
+2. Play music and check the media player on the lock screen and in the notification shade. (Control Center is not supported yet — see "Tested on".)
+3. Open the **LSPosed log**, filter by `PixelMM`, and copy the `PixelMM:` lines. The important one is the summary, for example:
+
+   ```
+   PixelMM: summary 3/3 attached version=0.2.1 sdk=33 build=TKQ1.221114.001 release-keys incremental=V816.0.11.0.TGKMIXM profile=baseline
+   ```
+
+   If the count is less than `3/3`, include the `hook=... failed ...` lines as well.
+4. [Open an issue](https://github.com/sabinaya-404/pixelmm-lsposed/issues/new) and paste the following filled in:
+
+   ```
+   Device (name + codename):
+   ROM (name + version, e.g. Xiaomi.eu HyperOS 2 / V816...):
+   Android version:
+   Working? (yes/no, and where you checked: lock screen / notification shade)
+   PixelMM log lines:
+   <paste here>
+   ```
 
 ## Disabling the module
 
