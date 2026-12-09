@@ -42,8 +42,15 @@ final class Diag {
         log("summary " + attached + "/" + total + " attached"
                 + " version=" + BuildConfig.VERSION_NAME
                 + " sdk=" + Build.VERSION.SDK_INT
-                + " build=" + Build.DISPLAY);
+                + " build=" + Build.DISPLAY
+                + " incremental=" + Build.VERSION.INCREMENTAL
+                + " profile=" + profile(Build.VERSION.SDK_INT));
         }
+
+    /** Detection only: SDK 33 is the one baseline verified on device; anything else is unclassified. */
+    static String profile(int sdk) {
+        return sdk == 33 ? "baseline" : "unknown";
+    }
     static void log(String message) {
         // Logging must never break installation: if the bridge itself fails there is no
         // other diagnostic channel, so this last-resort swallow keeps hooks independent.

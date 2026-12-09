@@ -39,6 +39,13 @@ public class DiagTest {
     }
 
     @Test
+    public void profileClassifiesOnlySdk33AsBaseline() {
+        assertEquals("baseline", Diag.profile(33));
+        assertEquals("unknown", Diag.profile(34));
+        assertEquals("unknown", Diag.profile(32));
+    }
+
+    @Test
     public void differentTargetsWithinOneHookAreIndependent() {
         String seekBar = "field MediaViewHolder#seekBar";
         String strokeWidth = "field SquigglyProgress#strokeWidth";
