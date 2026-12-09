@@ -45,11 +45,19 @@ final class Diag {
                 + " build=" + Build.DISPLAY);
         }
     static void log(String message) {
-        XposedBridge.log(PREFIX + message);
+        // Logging must never break installation: if the bridge itself fails there is no
+        // other diagnostic channel, so this last-resort swallow keeps hooks independent.
+        try {
+            XposedBridge.log(PREFIX + message);
+        } catch (Throwable ignored) {
+        }
     }
 
     static void log(Throwable t) {
-        XposedBridge.log(t);
+        try {
+            XposedBridge.log(t);
+        } catch (Throwable ignored) {
+        }
     }
 
     /** De-duplication key: one bucket per hook and target, never shared across hooks. */

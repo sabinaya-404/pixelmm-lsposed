@@ -25,12 +25,17 @@ final class SystemUiModule {
     }
 
     static void install(XC_LoadPackage.LoadPackageParam lpparam) {
-        ClassLoader cl = lpparam.classLoader;
-
         int attached = 0;
-        if (hookSeekBarObserver(cl)) attached++;   // install the drawable + padding
-        if (hookOnChanged(cl)) attached++;         // animate while playing
-        if (hookRoundCaps(cl)) attached++;         // round the right end
+        try {
+            ClassLoader cl = lpparam.classLoader;
+
+            if (hookSeekBarObserver(cl)) attached++;   // install the drawable + padding
+            if (hookOnChanged(cl)) attached++;         // animate while playing
+            if (hookRoundCaps(cl)) attached++;         // round the right end
+        } catch (Throwable t) {
+            // Each hook already isolates its own failures; this guards the rest of install.
+            Diag.fail("install", "SystemUiModule.install", t);
+        }
 
         Diag.summary(attached, 3);
     }

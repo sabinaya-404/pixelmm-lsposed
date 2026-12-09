@@ -30,6 +30,15 @@ public class DiagTest {
     }
 
     @Test
+    public void loggingNeverThrowsWhenTheBridgeFails() {
+        // The stubbed bridge throws in unit tests; Diag must absorb that, not propagate it.
+        Diag.log("bridge failure probe");
+        Diag.log(new RuntimeException("bridge failure probe"));
+        Diag.fail("install", "probe", new RuntimeException("bridge failure probe"));
+        Diag.summary(0, 3);
+    }
+
+    @Test
     public void differentTargetsWithinOneHookAreIndependent() {
         String seekBar = "field MediaViewHolder#seekBar";
         String strokeWidth = "field SquigglyProgress#strokeWidth";

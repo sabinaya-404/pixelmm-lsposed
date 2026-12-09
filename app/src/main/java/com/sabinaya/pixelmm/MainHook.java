@@ -28,10 +28,16 @@ public class MainHook implements IXposedHookLoadPackage {
 
     @Override
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam lpparam) {
-        if (!"com.android.systemui".equals(lpparam.packageName)) return;
+        try {
+            if (!"com.android.systemui".equals(lpparam.packageName)) return;
 
-        XposedBridge.log("PixelMM: loaded in " + lpparam.packageName);
+            XposedBridge.log("PixelMM: loaded in " + lpparam.packageName);
 
-        SystemUiModule.install(lpparam);
+            SystemUiModule.install(lpparam);
+        } catch (Throwable t) {
+            // Entry-point invariant: nothing escapes into LSPosed's package loader.
+            // Diag's log methods never throw, so this cannot open a second failure path.
+            Diag.fail("install", "MainHook.handleLoadPackage", t);
+        }
     }
 }
