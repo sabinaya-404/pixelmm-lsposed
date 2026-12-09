@@ -96,9 +96,9 @@ final class SystemUiModule {
                                 if (!squiggly.isInstance(d)) return;
 
                                 if (XposedHelpers.getAdditionalInstanceField(bar, "pixelmm_padded") != null) return;
-                                XposedHelpers.setAdditionalInstanceField(bar, "pixelmm_padded", Boolean.TRUE);
 
                                 int pad = (int) Math.ceil(XposedHelpers.getFloatField(d, "strokeWidth") / 2f);
+                                XposedHelpers.setAdditionalInstanceField(bar, "pixelmm_padded", Boolean.TRUE);
                                 bar.setPadding(bar.getPaddingLeft() + pad, bar.getPaddingTop(),
                                         bar.getPaddingRight() + pad, bar.getPaddingBottom());
                             } catch (Throwable t) {
