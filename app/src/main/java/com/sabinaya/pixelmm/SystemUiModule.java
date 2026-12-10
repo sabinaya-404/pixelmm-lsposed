@@ -6,6 +6,7 @@ import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.widget.SeekBar;
 
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
@@ -57,25 +58,30 @@ final class SystemUiModule {
             final Field fSeekBar = Reflect.findField(
                     Reflect.findClass(MEDIA + "MediaViewHolder", cl), "seekBar");
             final Field fStrokeWidth = Reflect.findField(squiggly, "strokeWidth");
+            final Constructor<?> squigglyCtor = squiggly.getDeclaredConstructor();
+            squigglyCtor.setAccessible(true);
 
             Reflect.hookConstructor(constructor, cl,
                     MEDIA + "MediaViewHolder",
                     new XC_MethodHook() {
+                        private SeekBar seekBarOf(MethodHookParam param) {
+                            try {
+                                return (SeekBar) fSeekBar.get(param.args[0]);
+                            } catch (Throwable t) {
+                                onRuntimeFailure("drawable", "field MediaViewHolder#seekBar", t);
+                                return null;
+                            }
+                        }
+
                         @Override
                         protected void beforeHookedMethod(MethodHookParam param) {
                             if (FailureGuard.isDisabled("drawable")) return;
-                            SeekBar bar;
-                            try {
-                                bar = (SeekBar) fSeekBar.get(param.args[0]);
-                            } catch (Throwable t) {
-                                onRuntimeFailure("drawable", "field MediaViewHolder#seekBar", t);
-                                return;
-                            }
+                            SeekBar bar = seekBarOf(param);
+                            if (bar == null) return;
 
                             try {
                                 if (!squiggly.isInstance(bar.getProgressDrawable())) {
-                                    bar.setProgressDrawable(
-                                            (Drawable) XposedHelpers.newInstance(squiggly));
+                                    bar.setProgressDrawable((Drawable) squigglyCtor.newInstance());
                                 }
                             } catch (Throwable t) {
                                 onRuntimeFailure("drawable",
@@ -86,13 +92,8 @@ final class SystemUiModule {
                         @Override
                         protected void afterHookedMethod(MethodHookParam param) {
                             if (FailureGuard.isDisabled("drawable")) return;
-                            SeekBar bar;
-                            try {
-                                bar = (SeekBar) fSeekBar.get(param.args[0]);
-                            } catch (Throwable t) {
-                                onRuntimeFailure("drawable", "field MediaViewHolder#seekBar", t);
-                                return;
-                            }
+                            SeekBar bar = seekBarOf(param);
+                            if (bar == null) return;
 
                             try {
                                 Drawable d = bar.getProgressDrawable();
