@@ -32,15 +32,15 @@ def missingSigningProps = requiredSigningProps
 def hasReleaseSigning = missingSigningProps.isEmpty()
 
 android {
-    namespace 'com.sabinaya.pixelmm'
-    compileSdk 33
+    namespace = 'com.sabinaya.pixelmm'
+    compileSdk = 36
 
     defaultConfig {
-        applicationId 'com.sabinaya.pixelmm'
-        minSdk 33
-        targetSdk 33
-        versionCode 4
-        versionName '0.3.0'
+        applicationId = 'com.sabinaya.pixelmm'
+        minSdk = 33
+        targetSdk = 33
+        versionCode = 4
+        versionName = '0.3.0'
     }
 
     if (hasReleaseSigning) {
@@ -57,13 +57,13 @@ android {
     buildTypes {
         release {
             if (hasReleaseSigning) {
-                signingConfig signingConfigs.release
+                signingConfig = signingConfigs.release
             }
         }
     }
 
         buildFeatures {
-        buildConfig true
+        buildConfig = true
     }
     packagingOptions {
         resources {
