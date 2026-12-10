@@ -3,7 +3,8 @@
     <application
         android:label="PixelMM"
         android:description="@string/module_description"
-        android:allowBackup="false">
+        android:icon="@drawable/ic_pixelmm"
+        android:dataExtractionRules="@xml/data_extraction_rules">
 
     </application>
 </manifest>
