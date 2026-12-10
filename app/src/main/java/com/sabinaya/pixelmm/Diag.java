@@ -5,8 +5,6 @@ import android.os.Build;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-import de.robv.android.xposed.XposedBridge;
-
 /**
  * Structured diagnostics for PixelMM.
  *
@@ -19,6 +17,19 @@ final class Diag {
     private static final String PREFIX = "PixelMM: ";
 
     private static final Set<String> ONCE_KEYS = ConcurrentHashMap.newKeySet();
+
+    /** Sink for diagnostic lines; installed by the module entry point before any hook runs. */
+    interface Logger {
+        void log(String message);
+
+        void log(Throwable t);
+    }
+
+    private static volatile Logger logger;
+
+    static void setLogger(Logger logger) {
+        Diag.logger = logger;
+    }
 
     private Diag() {
     }
@@ -52,17 +63,21 @@ final class Diag {
         return sdk == 33 ? "baseline" : "unknown";
     }
     static void log(String message) {
-        // Logging must never break installation: if the bridge itself fails there is no
+        Logger sink = logger;
+        if (sink == null) return;
+        // Logging must never break installation: if the sink itself fails there is no
         // other diagnostic channel, so this last-resort swallow keeps hooks independent.
         try {
-            XposedBridge.log(PREFIX + message);
+            sink.log(PREFIX + message);
         } catch (Throwable ignored) {
         }
     }
 
     static void log(Throwable t) {
+        Logger sink = logger;
+        if (sink == null) return;
         try {
-            XposedBridge.log(t);
+            sink.log(t);
         } catch (Throwable ignored) {
         }
     }

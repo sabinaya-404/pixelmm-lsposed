@@ -9,9 +9,11 @@ import android.widget.SeekBar;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.Collections;
+import java.util.Map;
+import java.util.WeakHashMap;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedHelpers;
+import io.github.libxposed.api.XposedInterface;
 
 /**
  * Installs PixelMM's three SystemUI hooks, in the original order, and reports the outcome of
@@ -21,15 +23,19 @@ final class SystemUiModule {
 
     private static final String MEDIA = "com.android.systemui.media.";
 
+    /** SeekBars already padded, replacing the legacy additional-instance-field store. */
+    private static final Map<SeekBar, Boolean> PADDED =
+            Collections.synchronizedMap(new WeakHashMap<>());
+
     private SystemUiModule() {
     }
 
-    static void install(ClassLoader cl) {
+    static void install(ClassLoader cl, XposedInterface xposed) {
         int attached = 0;
         try {
-            if (hookSeekBarObserver(cl)) attached++;   // install the drawable + padding
-            if (hookOnChanged(cl)) attached++;         // animate while playing
-            if (hookRoundCaps(cl)) attached++;         // round the right end
+            if (hookSeekBarObserver(cl, xposed)) attached++;   // install the drawable + padding
+            if (hookOnChanged(cl, xposed)) attached++;         // animate while playing
+            if (hookRoundCaps(cl, xposed)) attached++;         // round the right end
         } catch (Throwable t) {
             // Each hook already isolates its own failures; this guards the rest of install.
             Diag.fail("install", "SystemUiModule.install", t);
@@ -48,66 +54,62 @@ final class SystemUiModule {
         }
     }
 
-    private static boolean hookSeekBarObserver(ClassLoader cl) {
+    private static SeekBar seekBarOf(Object holder, Field fSeekBar) {
+        try {
+            return (SeekBar) fSeekBar.get(holder);
+        } catch (Throwable t) {
+            onRuntimeFailure("drawable", "field MediaViewHolder#seekBar", t);
+            return null;
+        }
+    }
+
+    private static boolean hookSeekBarObserver(ClassLoader cl, XposedInterface xposed) {
         final String constructor = MEDIA + "SeekBarObserver";
         try {
             final Class<?> squiggly = Reflect.findClass(MEDIA + "SquigglyProgress", cl);
-            final Field fSeekBar = Reflect.findField(
-                    Reflect.findClass(MEDIA + "MediaViewHolder", cl), "seekBar");
+            final Class<?> observerCls = Reflect.findClass(constructor, cl);
+            final Class<?> holderCls = Reflect.findClass(MEDIA + "MediaViewHolder", cl);
+            final Field fSeekBar = Reflect.findField(holderCls, "seekBar");
             final Field fStrokeWidth = Reflect.findField(squiggly, "strokeWidth");
-            final Constructor<?> squigglyCtor = squiggly.getDeclaredConstructor();
-            squigglyCtor.setAccessible(true);
+            final Constructor<?> squigglyCtor = Reflect.findConstructor(squiggly);
+            final Constructor<?> observerCtor = Reflect.findConstructor(observerCls, holderCls);
 
-            Reflect.hookConstructor(constructor, cl,
-                    MEDIA + "MediaViewHolder",
-                    new XC_MethodHook() {
-                        private SeekBar seekBarOf(MethodHookParam param) {
-                            try {
-                                return (SeekBar) fSeekBar.get(param.args[0]);
-                            } catch (Throwable t) {
-                                onRuntimeFailure("drawable", "field MediaViewHolder#seekBar", t);
-                                return null;
+            Reflect.hook(xposed, observerCtor, chain -> {
+                if (!FailureGuard.isDisabled("drawable")) {
+                    SeekBar bar = seekBarOf(chain.getArg(0), fSeekBar);
+                    if (bar != null) {
+                        try {
+                            if (!squiggly.isInstance(bar.getProgressDrawable())) {
+                                bar.setProgressDrawable((Drawable) squigglyCtor.newInstance());
                             }
+                        } catch (Throwable t) {
+                            onRuntimeFailure("drawable",
+                                    "callback SeekBarObserver ctor, before: drawable swap", t);
                         }
+                    }
+                }
 
-                        @Override
-                        protected void beforeHookedMethod(MethodHookParam param) {
-                            if (FailureGuard.isDisabled("drawable")) return;
-                            SeekBar bar = seekBarOf(param);
-                            if (bar == null) return;
+                Object result = chain.proceed();
 
-                            try {
-                                if (!squiggly.isInstance(bar.getProgressDrawable())) {
-                                    bar.setProgressDrawable((Drawable) squigglyCtor.newInstance());
-                                }
-                            } catch (Throwable t) {
-                                onRuntimeFailure("drawable",
-                                        "callback SeekBarObserver ctor, before: drawable swap", t);
-                            }
-                        }
-
-                        @Override
-                        protected void afterHookedMethod(MethodHookParam param) {
-                            if (FailureGuard.isDisabled("drawable")) return;
-                            SeekBar bar = seekBarOf(param);
-                            if (bar == null) return;
-
-                            try {
-                                Drawable d = bar.getProgressDrawable();
-                                if (!squiggly.isInstance(d)) return;
-
-                                if (XposedHelpers.getAdditionalInstanceField(bar, "pixelmm_padded") != null) return;
-
+                if (!FailureGuard.isDisabled("drawable")) {
+                    SeekBar bar = seekBarOf(chain.getArg(0), fSeekBar);
+                    if (bar != null) {
+                        try {
+                            Drawable d = bar.getProgressDrawable();
+                            if (squiggly.isInstance(d) && !PADDED.containsKey(bar)) {
                                 int pad = (int) Math.ceil(fStrokeWidth.getFloat(d) / 2f);
-                                XposedHelpers.setAdditionalInstanceField(bar, "pixelmm_padded", Boolean.TRUE);
+                                PADDED.put(bar, Boolean.TRUE);
                                 bar.setPadding(bar.getPaddingLeft() + pad, bar.getPaddingTop(),
                                         bar.getPaddingRight() + pad, bar.getPaddingBottom());
-                            } catch (Throwable t) {
-                                onRuntimeFailure("drawable",
-                                        "callback SeekBarObserver ctor, after: pad drawable", t);
                             }
+                        } catch (Throwable t) {
+                            onRuntimeFailure("drawable",
+                                    "callback SeekBarObserver ctor, after: pad drawable", t);
                         }
-                    });
+                    }
+                }
+                return result;
+            });
             Diag.ok("drawable", "class=" + squiggly.getName()
                     + " fields=MediaViewHolder#seekBar,"
                     + "SquigglyProgress#strokeWidth"
@@ -119,51 +121,50 @@ final class SystemUiModule {
         }
     }
 
-    private static boolean hookOnChanged(ClassLoader cl) {
+    private static boolean hookOnChanged(ClassLoader cl, XposedInterface xposed) {
         final String observer = MEDIA + "SeekBarObserver";
         try {
             final Class<?> squiggly = Reflect.findClass(MEDIA + "SquigglyProgress", cl);
             final Class<?> progressCls = Reflect.findClass(MEDIA + "SeekBarViewModel$Progress", cl);
+            final Class<?> observerCls = Reflect.findClass(observer, cl);
 
             final Method setAnimate = Reflect.findMethod(squiggly, "setAnimate", boolean.class);
-            final Field fHolder = Reflect.findField(
-                    Reflect.findClass(observer, cl), "holder");
+            final Method onChanged = Reflect.findMethod(observerCls, "onChanged", progressCls);
+            final Field fHolder = Reflect.findField(observerCls, "holder");
             final Field fSeekBar = Reflect.findField(
                     Reflect.findClass(MEDIA + "MediaViewHolder", cl), "seekBar");
             final Field fEnabled = Reflect.findField(progressCls, "enabled");
             final Field fPlaying = Reflect.findField(progressCls, "playing");
             final Field fScrubbing = Reflect.findField(progressCls, "scrubbing");
 
-            Reflect.hookMethod(observer, cl, "onChanged",
-                    progressCls,
-                    new XC_MethodHook() {
-                        @Override
-                        protected void afterHookedMethod(MethodHookParam param) {
-                            if (FailureGuard.isDisabled("animate")) return;
-                            boolean wave;
-                            try {
-                                Object progress = param.args[0];
-                                wave = fEnabled.getBoolean(progress)
-                                        && fPlaying.getBoolean(progress)
-                                        && !fScrubbing.getBoolean(progress);
-                            } catch (Throwable t) {
-                                onRuntimeFailure("animate",
-                                        "fields SeekBarViewModel$Progress#{enabled,playing,scrubbing}", t);
-                                return;
-                            }
+            Reflect.hook(xposed, onChanged, chain -> {
+                Object result = chain.proceed();
 
-                            try {
-                                SeekBar bar = (SeekBar) fSeekBar.get(fHolder.get(param.thisObject));
-                                Drawable d = bar.getProgressDrawable();
-                                if (squiggly.isInstance(d)) {
-                                    setAnimate.invoke(d, wave);
-                                }
-                            } catch (Throwable t) {
-                                onRuntimeFailure("animate",
-                                        "callback onChanged, after: resolve seekbar and setAnimate", t);
-                            }
-                        }
-                    });
+                if (FailureGuard.isDisabled("animate")) return result;
+                boolean wave;
+                try {
+                    Object progress = chain.getArg(0);
+                    wave = fEnabled.getBoolean(progress)
+                            && fPlaying.getBoolean(progress)
+                            && !fScrubbing.getBoolean(progress);
+                } catch (Throwable t) {
+                    onRuntimeFailure("animate",
+                            "fields SeekBarViewModel$Progress#{enabled,playing,scrubbing}", t);
+                    return result;
+                }
+
+                try {
+                    SeekBar bar = (SeekBar) fSeekBar.get(fHolder.get(chain.getThisObject()));
+                    Drawable d = bar.getProgressDrawable();
+                    if (squiggly.isInstance(d)) {
+                        setAnimate.invoke(d, wave);
+                    }
+                } catch (Throwable t) {
+                    onRuntimeFailure("animate",
+                            "callback onChanged, after: resolve seekbar and setAnimate", t);
+                }
+                return result;
+            });
             Diag.ok("animate", "fields="
                     + "SquigglyProgress#setAnimate,"
                     + "SeekBarObserver#holder,"
@@ -178,40 +179,40 @@ final class SystemUiModule {
     }
 
     // The missing round cap at the right end of the track.
-    private static boolean hookRoundCaps(ClassLoader cl) {
+    private static boolean hookRoundCaps(ClassLoader cl, XposedInterface xposed) {
         try {
             final Class<?> squiggly = Reflect.findClass(
                     MEDIA + "SquigglyProgress", cl);
             final Field fLine = Reflect.findField(squiggly, "linePaint");
+            final Method draw = Reflect.findMethod(squiggly, "draw", Canvas.class);
 
             final Paint cap = new Paint(Paint.ANTI_ALIAS_FLAG);
             cap.setStyle(Paint.Style.FILL);
 
-            Reflect.hookMethod(squiggly, "draw", Canvas.class,
-                    new XC_MethodHook() {
-                        @Override
-                        protected void afterHookedMethod(MethodHookParam param) {
-                            if (FailureGuard.isDisabled("roundcap")) return;
-                            try {
-                                Drawable d = (Drawable) param.thisObject;
-                                Canvas c = (Canvas) param.args[0];
-                                Paint line = (Paint) fLine.get(d);
-                                Rect b = d.getBounds();
+            Reflect.hook(xposed, draw, chain -> {
+                Object result = chain.proceed();
 
-                                float r = line.getStrokeWidth() / 2f;   // cap radius
-                                float cy = b.centerY();                 // same centre line the drawable uses
+                if (FailureGuard.isDisabled("roundcap")) return result;
+                try {
+                    Drawable d = (Drawable) chain.getThisObject();
+                    Canvas c = (Canvas) chain.getArg(0);
+                    Paint line = (Paint) fLine.get(d);
+                    Rect b = d.getBounds();
 
-                                cap.setColor(line.getColor());          // same translucent colour as the track
-                                c.save();
-                                c.clipRect(b.right, cy - r - 1f, b.right + r + 1f, cy + r + 1f);
-                                c.drawCircle(b.right, cy, r, cap);
-                                c.restore();
-                            } catch (Throwable t) {
-                                onRuntimeFailure("roundcap",
-                                        "callback SquigglyProgress#draw, after: round cap", t);
-                            }
-                        }
-                    });
+                    float r = line.getStrokeWidth() / 2f;   // cap radius
+                    float cy = b.centerY();                 // same centre line the drawable uses
+
+                    cap.setColor(line.getColor());          // same translucent colour as the track
+                    c.save();
+                    c.clipRect(b.right, cy - r - 1f, b.right + r + 1f, cy + r + 1f);
+                    c.drawCircle(b.right, cy, r, cap);
+                    c.restore();
+                } catch (Throwable t) {
+                    onRuntimeFailure("roundcap",
+                            "callback SquigglyProgress#draw, after: round cap", t);
+                }
+                return result;
+            });
             Diag.ok("roundcap", "field=" + squiggly.getName() + "#linePaint"
                     + " target=SquigglyProgress#draw(Canvas)");
             return true;

@@ -22,8 +22,9 @@ import io.github.libxposed.api.XposedModule;
 
 /**
  * Modern (libxposed API 102) entry point, listed in META-INF/xposed/java_init.list.
- * Shares the same installation path as the legacy {@link MainHook} while both entry
- * points coexist; the framework entry-point guard mirrors MainHook's: nothing escapes.
+ * Installs the framework logger into {@link Diag} first, then delegates to
+ * {@link SystemUiModule}; the entry-point guard mirrors the old legacy hook's:
+ * nothing escapes into the framework.
  */
 public class ModernHook extends XposedModule {
 
@@ -32,9 +33,21 @@ public class ModernHook extends XposedModule {
         try {
             if (!"com.android.systemui".equals(param.getPackageName())) return;
 
+            Diag.setLogger(new Diag.Logger() {
+                @Override
+                public void log(String message) {
+                    ModernHook.this.log(Log.INFO, "PixelMM", message);
+                }
+
+                @Override
+                public void log(Throwable t) {
+                    ModernHook.this.log(Log.ERROR, "PixelMM", String.valueOf(t), t);
+                }
+            });
+
             log(Log.INFO, "PixelMM", "loaded in " + param.getPackageName());
 
-            SystemUiModule.install(param.getClassLoader());
+            SystemUiModule.install(param.getClassLoader(), this);
         } catch (Throwable t) {
             try {
                 log(Log.ERROR, "PixelMM", "hook=install failed target=ModernHook.onPackageReady", t);

@@ -30,12 +30,26 @@ public class DiagTest {
     }
 
     @Test
-    public void loggingNeverThrowsWhenTheBridgeFails() {
-        // The stubbed bridge throws in unit tests; Diag must absorb that, not propagate it.
-        Diag.log("bridge failure probe");
-        Diag.log(new RuntimeException("bridge failure probe"));
-        Diag.fail("install", "probe", new RuntimeException("bridge failure probe"));
-        Diag.summary(0, 3);
+    public void loggingNeverThrowsWhenTheLoggerFails() {
+        Diag.setLogger(new Diag.Logger() {
+            @Override
+            public void log(String message) {
+                throw new RuntimeException("logger failure probe");
+            }
+
+            @Override
+            public void log(Throwable t) {
+                throw new RuntimeException("logger failure probe");
+            }
+        });
+        try {
+            Diag.log("logger failure probe");
+            Diag.log(new RuntimeException("logger failure probe"));
+            Diag.fail("install", "probe", new RuntimeException("logger failure probe"));
+            Diag.summary(0, 3);
+        } finally {
+            Diag.setLogger(null);
+        }
     }
 
     @Test
