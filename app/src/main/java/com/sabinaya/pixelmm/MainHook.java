@@ -33,7 +33,7 @@ public class MainHook implements IXposedHookLoadPackage {
 
             XposedBridge.log("PixelMM: loaded in " + lpparam.packageName);
 
-            SystemUiModule.install(lpparam);
+            SystemUiModule.install(lpparam.classLoader);
         } catch (Throwable t) {
             // Entry-point invariant: nothing escapes into LSPosed's package loader.
             // Diag's log methods never throw, so this cannot open a second failure path.

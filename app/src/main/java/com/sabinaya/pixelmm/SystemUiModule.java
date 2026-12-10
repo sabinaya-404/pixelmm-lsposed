@@ -12,7 +12,6 @@ import java.lang.reflect.Method;
 
 import de.robv.android.xposed.XC_MethodHook;
 import de.robv.android.xposed.XposedHelpers;
-import de.robv.android.xposed.callbacks.XC_LoadPackage;
 
 /**
  * Installs PixelMM's three SystemUI hooks, in the original order, and reports the outcome of
@@ -25,11 +24,9 @@ final class SystemUiModule {
     private SystemUiModule() {
     }
 
-    static void install(XC_LoadPackage.LoadPackageParam lpparam) {
+    static void install(ClassLoader cl) {
         int attached = 0;
         try {
-            ClassLoader cl = lpparam.classLoader;
-
             if (hookSeekBarObserver(cl)) attached++;   // install the drawable + padding
             if (hookOnChanged(cl)) attached++;         // animate while playing
             if (hookRoundCaps(cl)) attached++;         // round the right end
