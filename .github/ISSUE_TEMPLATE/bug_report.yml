@@ -1,0 +1,57 @@
+name: Device test report
+description: Report whether PixelMM works on your device and ROM
+title: "[Test] "
+body:
+  - type: input
+    id: device
+    attributes:
+      label: Device (name + codename)
+      placeholder: e.g. Redmi Note 11 (spes)
+    validations:
+      required: true
+
+  - type: input
+    id: rom
+    attributes:
+      label: ROM (name + version)
+      placeholder: e.g. Xiaomi.eu HyperOS 2 (V816.0.0.0.UNSMIXM)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: android
+    attributes:
+      label: Android version
+      options:
+        - "13"
+        - "14"
+        - "15"
+        - "16"
+        - Other (state in the result section)
+    validations:
+      required: true
+
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened?
+      description: Does the module load? Which hooks attach (if known)? Does the squiggly bar appear on the lock screen / notification shade? Control Center is not supported yet.
+      placeholder: e.g. Loads fine, 3/3 attached, squiggle works on lock screen but not in the shade. Or summary shows 2/3 attached and the drawable hook fails.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: PixelMM log lines
+      description: In LSPosed Manager open Logs and filter by "PixelMM". Paste all PixelMM lines, especially the summary line (it contains version, sdk, ROM incremental build, and profile).
+      placeholder: "PixelMM: summary 3/3 attached version=0.3.0 sdk=33 build=... incremental=... profile=baseline"
+      render: shell
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Anything else?
+      description: Optional — screenshots, trigger steps, or anything unusual you noticed.
