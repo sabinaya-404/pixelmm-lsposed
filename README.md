@@ -2,7 +2,7 @@
 
 An LSPosed module that gives the HyperOS media player the Pixel-style squiggly progress bar.
 
-**Status:** Latest release `v0.2.1`. Verified by the maintainer on one device and ROM; reports from other devices are welcome (see below).
+**Status:** Latest release `v0.3.0` (modern libxposed API; requires an LSPosed host with API 101+). Verified by the maintainer on one device and ROM; reports from other devices are welcome (see below).
 
 ## What it does
 
