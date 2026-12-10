@@ -54,6 +54,9 @@ final class SystemUiModule {
         final String constructor = MEDIA + "SeekBarObserver";
         try {
             final Class<?> squiggly = Reflect.findClass(MEDIA + "SquigglyProgress", cl);
+            final Field fSeekBar = Reflect.findField(
+                    Reflect.findClass(MEDIA + "MediaViewHolder", cl), "seekBar");
+            final Field fStrokeWidth = Reflect.findField(squiggly, "strokeWidth");
 
             Reflect.hookConstructor(constructor, cl,
                     MEDIA + "MediaViewHolder",
@@ -63,7 +66,7 @@ final class SystemUiModule {
                             if (FailureGuard.isDisabled("drawable")) return;
                             SeekBar bar;
                             try {
-                                bar = (SeekBar) XposedHelpers.getObjectField(param.args[0], "seekBar");
+                                bar = (SeekBar) fSeekBar.get(param.args[0]);
                             } catch (Throwable t) {
                                 onRuntimeFailure("drawable", "field MediaViewHolder#seekBar", t);
                                 return;
@@ -85,7 +88,7 @@ final class SystemUiModule {
                             if (FailureGuard.isDisabled("drawable")) return;
                             SeekBar bar;
                             try {
-                                bar = (SeekBar) XposedHelpers.getObjectField(param.args[0], "seekBar");
+                                bar = (SeekBar) fSeekBar.get(param.args[0]);
                             } catch (Throwable t) {
                                 onRuntimeFailure("drawable", "field MediaViewHolder#seekBar", t);
                                 return;
@@ -97,7 +100,7 @@ final class SystemUiModule {
 
                                 if (XposedHelpers.getAdditionalInstanceField(bar, "pixelmm_padded") != null) return;
 
-                                int pad = (int) Math.ceil(XposedHelpers.getFloatField(d, "strokeWidth") / 2f);
+                                int pad = (int) Math.ceil(fStrokeWidth.getFloat(d) / 2f);
                                 XposedHelpers.setAdditionalInstanceField(bar, "pixelmm_padded", Boolean.TRUE);
                                 bar.setPadding(bar.getPaddingLeft() + pad, bar.getPaddingTop(),
                                         bar.getPaddingRight() + pad, bar.getPaddingBottom());
@@ -108,6 +111,8 @@ final class SystemUiModule {
                         }
                     });
             Diag.ok("drawable", "class=" + squiggly.getName()
+                    + " fields=MediaViewHolder#seekBar,"
+                    + "SquigglyProgress#strokeWidth"
                     + " target=" + constructor + "(" + MEDIA + "MediaViewHolder)");
             return true;
         } catch (Throwable t) {
