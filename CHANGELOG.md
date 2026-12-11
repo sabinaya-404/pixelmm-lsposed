@@ -1,0 +1,58 @@
+# Changelog
+
+All notable changes to PixelMM are documented here, newest first.
+Versions follow SemVer; release builds are published under
+[GitHub Releases](https://github.com/sabinaya-404/pixelmm-lsposed/releases).
+
+## [Unreleased]
+
+- Module icon (squiggle) shown in LSPosed Manager.
+- Internal: CI build workflow with unit tests and lint; Reflect unit tests.
+
+## [0.3.0] - 2026-12-10
+
+Modern libxposed API rewrite. No visual changes.
+
+- Breaking change: requires an LSPosed host with modern API support
+  (API 101+); legacy-only hosts can no longer load the module.
+- Module now shows an "API 102" badge in LSPosed Manager instead of "legacy".
+- Entry point rewritten on `io.github.libxposed.api.XposedModule`
+  (`java_init.list`, `module.prop`, `scope.list`); legacy entry removed.
+- Hooks use the modern interceptor model; all reflection is plain Java
+  reflection, with no legacy `XposedHelpers`/`XposedBridge` dependency.
+- Diagnostics go through the framework logger.
+- Internal optimizations: drawable-hook fields and constructor are resolved
+  once at install instead of per callback.
+
+## [0.2.1] - 2026-12-09
+
+Hardening and diagnostics release. No visual changes (legacy API build).
+
+- Per-hook runtime circuit breaker: a hook whose callback keeps failing
+  disables itself after 20 failures instead of failing forever.
+- Installation-level guards: an unexpected install failure can no longer
+  escape into LSPosed, abort the remaining hooks, or suppress the summary
+  line; a failing log bridge degrades silently instead of breaking install.
+- Padding fix: the seek bar is marked "padded" only after its stroke width
+  was read successfully, so one failed read no longer blocks padding forever.
+- The summary log line now also reports the ROM incremental build and a
+  profile (`baseline` = the verified Android 13 configuration, otherwise
+  `unknown`).
+
+## [0.2.0] - 2026-12-05
+
+Diagnostics release. No visual or feature changes (legacy API build).
+
+- The module version is reported in the LSPosed log summary line.
+- Summary wording changed from "active" to "attached" (it counts installed
+  hooks, not usefulness).
+- versionCode bumped to 2 / versionName to 0.2.0.
+
+## [0.1.0] - 2026-11-23
+
+First release.
+
+- Installs SystemUI's existing `SquigglyProgress` drawable as the media
+  seekbar's progress drawable.
+- Animates the wave only while playing (`enabled && playing && !scrubbing`).
+- Draws the missing rounded cap at the right end of the track.
