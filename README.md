@@ -7,6 +7,10 @@ An LSPosed module that gives the HyperOS media player the Pixel-style squiggly p
 [![libxposed API](https://img.shields.io/badge/libxposed%20API-102-brightgreen)](https://github.com/libxposed/api)
 [![License](https://img.shields.io/github/license/sabinaya-404/pixelmm-lsposed)](LICENSE)
 
+<p align="center">
+  <img src="docs/before-after.gif" width="420" alt="Before: flat stock progress bar while playing. After: PixelMM squiggle bar while playing.">
+</p>
+
 **Status:** Latest release `v0.3.0` (modern libxposed API; requires an LSPosed host with API 101+). Verified by the maintainer on one device and ROM; reports from other devices are welcome (see below).
 
 ## What it does

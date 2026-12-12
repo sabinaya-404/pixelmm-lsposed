@@ -7,6 +7,7 @@ Versions follow SemVer; release builds are published under
 ## [Unreleased]
 
 - Module icon (squiggle) shown in LSPosed Manager.
+- Before/after demo GIF in the README.
 - Internal: CI build workflow with unit tests and lint; Reflect unit tests.
 
 ## [0.3.0] - 2026-12-10
