@@ -65,7 +65,7 @@ android {
         buildFeatures {
         buildConfig = true
     }
-    packagingOptions {
+    packaging {
         resources {
             merges += 'META-INF/xposed/*'
         }
