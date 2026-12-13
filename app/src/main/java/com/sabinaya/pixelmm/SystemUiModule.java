@@ -98,9 +98,9 @@ final class SystemUiModule {
                             Drawable d = bar.getProgressDrawable();
                             if (squiggly.isInstance(d) && !PADDED.containsKey(bar)) {
                                 int pad = (int) Math.ceil(fStrokeWidth.getFloat(d) / 2f);
-                                PADDED.put(bar, Boolean.TRUE);
                                 bar.setPadding(bar.getPaddingLeft() + pad, bar.getPaddingTop(),
                                         bar.getPaddingRight() + pad, bar.getPaddingBottom());
+                                PADDED.put(bar, Boolean.TRUE);
                             }
                         } catch (Throwable t) {
                             onRuntimeFailure("drawable",
@@ -186,8 +186,11 @@ final class SystemUiModule {
             final Field fLine = Reflect.findField(squiggly, "linePaint");
             final Method draw = Reflect.findMethod(squiggly, "draw", Canvas.class);
 
-            final Paint cap = new Paint(Paint.ANTI_ALIAS_FLAG);
-            cap.setStyle(Paint.Style.FILL);
+            final ThreadLocal<Paint> cap = ThreadLocal.withInitial(() -> {
+                Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                paint.setStyle(Paint.Style.FILL);
+                return paint;
+            });
 
             Reflect.hook(xposed, draw, chain -> {
                 Object result = chain.proceed();
@@ -202,10 +205,11 @@ final class SystemUiModule {
                     float r = line.getStrokeWidth() / 2f;   // cap radius
                     float cy = b.centerY();                 // same centre line the drawable uses
 
-                    cap.setColor(line.getColor());          // same translucent colour as the track
+                    Paint paint = cap.get();
+                    paint.setColor(line.getColor());          // same translucent colour as the track
                     c.save();
                     c.clipRect(b.right, cy - r - 1f, b.right + r + 1f, cy + r + 1f);
-                    c.drawCircle(b.right, cy, r, cap);
+                    c.drawCircle(b.right, cy, r, paint);
                     c.restore();
                 } catch (Throwable t) {
                     onRuntimeFailure("roundcap",
