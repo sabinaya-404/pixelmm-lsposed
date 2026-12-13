@@ -5,13 +5,7 @@ import android.os.Build;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Structured diagnostics for PixelMM.
- *
- * <p>Installation always reports one line per hook plus a summary, so a partially working
- * install is obvious from the log. Failures inside hooks that run many times per second are
- * de-duplicated per hook and target instead of being silenced by one shared flag.
- */
+/** Structured diagnostics for PixelMM. */
 final class Diag {
 
     private static final String PREFIX = "PixelMM: ";
@@ -49,24 +43,24 @@ final class Diag {
         log(t);
     }
 
-        static void summary(int attached, int total) {
+    static void summary(int attached, int total) {
         log("summary " + attached + "/" + total + " attached"
                 + " version=" + BuildConfig.VERSION_NAME
                 + " sdk=" + Build.VERSION.SDK_INT
                 + " build=" + Build.DISPLAY
                 + " incremental=" + Build.VERSION.INCREMENTAL
                 + " profile=" + profile(Build.VERSION.SDK_INT));
-        }
+    }
 
     /** Detection only: SDK 33 is the one baseline verified on device; anything else is unclassified. */
     static String profile(int sdk) {
         return sdk == 33 ? "baseline" : "unknown";
     }
+
     static void log(String message) {
         Logger sink = logger;
         if (sink == null) return;
-        // Logging must never break installation: if the sink itself fails there is no
-        // other diagnostic channel, so this last-resort swallow keeps hooks independent.
+        // Logging must never break installation, so a failing sink is swallowed.
         try {
             sink.log(PREFIX + message);
         } catch (Throwable ignored) {
@@ -90,6 +84,11 @@ final class Diag {
     /** Returns true only the first time this exact key is seen. */
     static boolean markOnce(String key) {
         return ONCE_KEYS.add(key);
+    }
+
+    /** Test-only: clears the de-duplication state between tests. */
+    static void resetForTest() {
+        ONCE_KEYS.clear();
     }
 
     private static String describe(Throwable t) {

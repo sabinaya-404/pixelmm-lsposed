@@ -3,15 +3,19 @@ package com.sabinaya.pixelmm;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import org.junit.Before;
 import org.junit.Test;
 
 public class FailureGuardTest {
 
-    // Distinct hook names per test: FailureGuard state is static and has no reset.
+    @Before
+    public void resetGuard() {
+        FailureGuard.resetForTest();
+    }
 
     @Test
     public void belowThresholdDoesNotDisable() {
-        String hook = "testBelowThreshold";
+        String hook = "hook";
 
         for (int i = 0; i < FailureGuard.MAX_RUNTIME_FAILURES_PER_HOOK - 1; i++) {
             assertFalse(FailureGuard.recordFailure(hook));
@@ -22,7 +26,7 @@ public class FailureGuardTest {
 
     @Test
     public void tripsAtThresholdExactlyOnce() {
-        String hook = "testTripsOnce";
+        String hook = "hook";
 
         for (int i = 0; i < FailureGuard.MAX_RUNTIME_FAILURES_PER_HOOK - 1; i++) {
             assertFalse(FailureGuard.recordFailure(hook));
@@ -37,8 +41,8 @@ public class FailureGuardTest {
 
     @Test
     public void hooksAreIndependent() {
-        String tripped = "testIndependentTripped";
-        String healthy = "testIndependentHealthy";
+        String tripped = "hook-a";
+        String healthy = "hook-b";
 
         for (int i = 0; i < FailureGuard.MAX_RUNTIME_FAILURES_PER_HOOK; i++) {
             FailureGuard.recordFailure(tripped);
@@ -52,6 +56,6 @@ public class FailureGuardTest {
 
     @Test
     public void unseenHookIsNotDisabled() {
-        assertFalse(FailureGuard.isDisabled("testNeverSeenHook"));
+        assertFalse(FailureGuard.isDisabled("never-seen"));
     }
 }

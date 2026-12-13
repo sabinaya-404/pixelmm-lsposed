@@ -5,12 +5,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/**
- * Runtime circuit breaker, kept separate from {@link Diag} (which only logs).
- * Counts runtime callback failures per hook; once a hook reaches the limit it
- * stays disabled for the rest of the SystemUI process lifetime. Thread-safe:
- * exactly one caller observes the trip.
- */
+/** Per-hook runtime failure circuit breaker. */
 final class FailureGuard {
 
     static final int MAX_RUNTIME_FAILURES_PER_HOOK = 20;
@@ -32,5 +27,11 @@ final class FailureGuard {
                 .computeIfAbsent(hook, k -> new AtomicInteger())
                 .incrementAndGet();
         return failures >= MAX_RUNTIME_FAILURES_PER_HOOK && DISABLED.add(hook);
+    }
+
+    /** Test-only: clears all failure counts and disabled hooks between tests. */
+    static void resetForTest() {
+        FAILURES.clear();
+        DISABLED.clear();
     }
 }

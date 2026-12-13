@@ -7,11 +7,7 @@ import java.lang.reflect.Method;
 
 import io.github.libxposed.api.XposedInterface;
 
-/**
- * Plain-reflection lookups plus modern hook installation. Every lookup names the exact
- * class, field, method or constructor that failed, so a failed hook can be diagnosed
- * from its log line alone.
- */
+/** Reflection lookups and hook installation that name what failed. */
 final class Reflect {
 
     private Reflect() {

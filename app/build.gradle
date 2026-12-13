@@ -62,7 +62,7 @@ android {
         }
     }
 
-        buildFeatures {
+    buildFeatures {
         buildConfig = true
     }
     packaging {

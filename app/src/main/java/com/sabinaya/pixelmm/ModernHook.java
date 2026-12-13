@@ -45,7 +45,7 @@ public class ModernHook extends XposedModule {
                 }
             });
 
-            log(Log.INFO, "PixelMM", "loaded in " + param.getPackageName());
+            Diag.log("loaded in " + param.getPackageName());
 
             SystemUiModule.install(param.getClassLoader(), this);
         } catch (Throwable t) {
