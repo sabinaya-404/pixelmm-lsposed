@@ -81,7 +81,7 @@ Requires Magisk with Zygisk enabled and LSPosed (Zygisk build).
 
 ### Build from source
 
-Requires JDK 17 and the Android SDK (platform 33).
+Requires JDK 17 and the Android SDK (platform 36).
 
 ```bash
 git clone https://github.com/sabinaya-404/pixelmm-lsposed.git
@@ -108,7 +108,7 @@ RELEASE_KEY_PASSWORD=<key password>
 ./gradlew assembleRelease
 ```
 
-On Windows use `gradlew.bat assembleRelease` instead. The signed APK will be available at `app/build/outputs/apk/release/app-release.apk`. Rename it to `PixelMM-v<versionName>.apk` (for example `PixelMM-v0.2.1.apk`) before attaching it to a GitHub release, matching the assets of previous releases.
+On Windows use `gradlew.bat assembleRelease` instead. The signed APK will be available at `app/build/outputs/apk/release/app-release.apk`. Rename it to `PixelMM-v<versionName>.apk` (for example `PixelMM-v0.3.0.apk`) before attaching it to a GitHub release, matching the assets of previous releases.
 
 ## Test on your device and report back
 
