@@ -13,6 +13,8 @@ An LSPosed module that gives the HyperOS media player the Pixel-style squiggly p
 
 **Status:** Latest release `v0.3.1` (modern libxposed API; requires an LSPosed host with API 101+). Verified by the maintainer on one device and ROM; reports from other devices are welcome (see below).
 
+The expanded Control Center panel squiggle is merged on `main` but is not in a release yet. It may take a while before it ships in an APK.
+
 ## What it does
 
 HyperOS SystemUI still contains Google's `SquigglyProgress` class, but its media card never uses it. This module hooks SystemUI at runtime and does three things:
