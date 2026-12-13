@@ -21,10 +21,8 @@ import android.util.Log;
 import io.github.libxposed.api.XposedModule;
 
 /**
- * Modern (libxposed API 102) entry point, listed in META-INF/xposed/java_init.list.
- * Installs the framework logger into {@link Diag} first, then delegates to
- * {@link SystemUiModule}; the entry-point guard mirrors the old legacy hook's:
- * nothing escapes into the framework.
+ * Modern (libxposed API 102) entry point. Sets the Diag logger, then delegates to
+ * {@link SystemUiModule}. Nothing escapes into the framework.
  */
 public class ModernHook extends XposedModule {
 
