@@ -4,6 +4,11 @@ All notable changes to PixelMM are documented here, newest first.
 Versions follow SemVer; release builds are published under
 [GitHub Releases](https://github.com/sabinaya-404/pixelmm-lsposed/releases).
 
+## [Unreleased]
+
+- Squiggle support for the expanded Control Center detail panel. The
+  collapsed tile has no progress bar on HyperOS 1, so it is unchanged.
+
 ## [0.3.1] - 2026-12-13
 
 Small follow-up release. No visual or behavior changes beyond the icon.

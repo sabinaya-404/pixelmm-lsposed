@@ -54,8 +54,8 @@ Nothing in `/system` is modified, and the module can be switched off at any time
 - Android 13
 - Build: `V816.0.11.0.TGKMIXM`
 
-Verified on the notification shade and lock screen.
-Control Center: Not tested. Its media controls are implemented separately in `MiuiSystemUIPlugin.apk`, outside PixelMM's current scope.
+Verified on the notification shade, lock screen, and the expanded Control Center detail panel.
+The collapsed Control Center tile itself has no progress bar on HyperOS 1, so there is nothing to squiggle there.
 
 Other devices and builds have not been tested and may not work.
 
@@ -115,7 +115,7 @@ On Windows use `gradlew.bat assembleRelease` instead. The signed APK will be ava
 PixelMM is verified only on the device and ROM listed under "Tested on" above. Testing on other devices/ROMs — and reporting the result either way — is the fastest way to widen support. Failed hooks never crash SystemUI: a hook that cannot attach is skipped and the rest still install.
 
 1. Install the latest release APK, enable PixelMM in LSPosed Manager with **System UI** in scope, and reboot.
-2. Play music and check the media player on the lock screen and in the notification shade. (Control Center is not supported yet — see "Tested on".)
+2. Play music and check the media player on the lock screen, in the notification shade, and in the expanded Control Center panel. (See "Tested on" for the collapsed tile note.)
 3. Open the **LSPosed log**, filter by `PixelMM`, and copy the `PixelMM:` lines. The important one is the summary, for example:
 
    ```
