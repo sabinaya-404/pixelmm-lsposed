@@ -15,6 +15,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Collections;
 import java.util.Map;
+import java.util.Set;
 import java.util.WeakHashMap;
 
 import io.github.libxposed.api.XposedInterface;
@@ -28,10 +29,11 @@ final class SystemUiModule {
     private static final String MEDIA = "com.android.systemui.media.";
 
     /** SeekBars already padded, replacing the legacy additional-instance-field store. */
-    private static final Map<SeekBar, Boolean> PADDED =
-            Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Set<SeekBar> PADDED = Collections.synchronizedSet(
+            Collections.newSetFromMap(new WeakHashMap<>()));
 
-    private static volatile boolean miPlayHooksInstalled;
+    private static volatile boolean miPlaySeekBarHooked;
+    private static volatile boolean miPlayUpdateButtonHooked;
 
     private SystemUiModule() {
     }
@@ -103,11 +105,15 @@ final class SystemUiModule {
                     if (bar != null) {
                         try {
                             Drawable d = bar.getProgressDrawable();
-                            if (squiggly.isInstance(d) && !PADDED.containsKey(bar)) {
-                                int pad = (int) Math.ceil(fStrokeWidth.getFloat(d) / 2f);
-                                bar.setPadding(bar.getPaddingLeft() + pad, bar.getPaddingTop(),
-                                        bar.getPaddingRight() + pad, bar.getPaddingBottom());
-                                PADDED.put(bar, Boolean.TRUE);
+                            if (squiggly.isInstance(d)) {
+                                synchronized (PADDED) {
+                                    if (!PADDED.contains(bar)) {
+                                        int pad = (int) Math.ceil(fStrokeWidth.getFloat(d) / 2f);
+                                        bar.setPadding(bar.getPaddingLeft() + pad, bar.getPaddingTop(),
+                                                bar.getPaddingRight() + pad, bar.getPaddingBottom());
+                                        PADDED.add(bar);
+                                    }
+                                }
                             }
                         } catch (Throwable t) {
                             onRuntimeFailure("drawable",
@@ -236,7 +242,7 @@ final class SystemUiModule {
     // Expanded Control Center detail panel (MiPlay). Its seekbar lives in the plugin
     // classloader, so capture that loader when SystemUI creates the plugin, then hook
     // there. Kept separate from the 3/3 core summary: the tile itself has no seekbar.
-    private static boolean hookMiPlayPluginCapture(ClassLoader cl, XposedInterface xposed) {
+    private static void hookMiPlayPluginCapture(ClassLoader cl, XposedInterface xposed) {
         try {
             Class<?> factoryCls = Reflect.findClass(
                     "com.android.systemui.shared.plugins.PluginInstance$Factory", cl);
@@ -255,11 +261,9 @@ final class SystemUiModule {
                 return result;
             });
             Diag.ok("controlcenter", "capture=PluginInstance$Factory#create target=miui.systemui.plugin");
-            return true;
         } catch (Throwable t) {
             Diag.fail("controlcenter",
                     "com.android.systemui.shared.plugins.PluginInstance$Factory#create", t);
-            return false;
         }
     }
 
@@ -281,20 +285,24 @@ final class SystemUiModule {
     }
 
     private static void installMiPlayHooksFromPluginInstance(Object instance, ClassLoader cl,
-                                                             XposedInterface xposed) throws Exception {
-        if (instance == null || miPlayHooksInstalled) return;
-        Class<?> instanceCls = instance.getClass();
-        ComponentName component = (ComponentName) Reflect.findField(instanceCls, "mComponentName").get(instance);
-        if (component == null || !"miui.systemui.plugin".equals(component.getPackageName())) return;
-        Context pluginContext = (Context) Reflect.findField(instanceCls, "mPluginContext").get(instance);
-        if (pluginContext != null) {
-            installMiPlayHooks(cl, pluginContext.getClassLoader(), xposed);
+                                                             XposedInterface xposed) {
+        if (instance == null || (miPlaySeekBarHooked && miPlayUpdateButtonHooked)) return;
+        try {
+            Class<?> instanceCls = instance.getClass();
+            ComponentName component = (ComponentName) Reflect.findField(instanceCls, "mComponentName").get(instance);
+            if (component == null || !"miui.systemui.plugin".equals(component.getPackageName())) return;
+            Context pluginContext = (Context) Reflect.findField(instanceCls, "mPluginContext").get(instance);
+            if (pluginContext != null) {
+                installMiPlayHooks(cl, pluginContext.getClassLoader(), xposed);
+            }
+        } catch (Throwable t) {
+            throw new Reflect.LookupException("plugin instance fields", t);
         }
     }
 
     private static synchronized void installMiPlayHooks(ClassLoader cl, ClassLoader pluginCl,
                                                         XposedInterface xposed) {
-        if (miPlayHooksInstalled) return;
+        if (miPlaySeekBarHooked && miPlayUpdateButtonHooked) return;
         try {
             // SquigglyProgress is a SystemUI class; the plugin loader filter blocks it,
             // so resolve it through the app loader (same runtime class either way).
@@ -317,7 +325,8 @@ final class SystemUiModule {
             Field fInstance = Reflect.findField(viewModelCls, "INSTANCE");
             Method isLocalPlaying = Reflect.findMethod(viewModelCls, "isLocalPlaying");
 
-            Reflect.hook(xposed, seekBarCtor, chain -> {
+            if (!miPlaySeekBarHooked) {
+                Reflect.hook(xposed, seekBarCtor, chain -> {
                 Object result = chain.proceed();
                 if (!FailureGuard.isDisabled("controlcenter")) {
                     try {
@@ -344,9 +353,12 @@ final class SystemUiModule {
                     }
                 }
                 return result;
-            });
+                });
+                miPlaySeekBarHooked = true;
+            }
 
-            Reflect.hook(xposed, updatePlayButton, chain -> {
+            if (!miPlayUpdateButtonHooked) {
+                Reflect.hook(xposed, updatePlayButton, chain -> {
                 Object result = chain.proceed();
                 if (!FailureGuard.isDisabled("controlcenter")) {
                     try {
@@ -362,9 +374,10 @@ final class SystemUiModule {
                     }
                 }
                 return result;
-            });
+                });
+                miPlayUpdateButtonHooked = true;
+            }
 
-            miPlayHooksInstalled = true;
             Diag.ok("controlcenter", "class=" + seekBarCls.getName()
                     + " target=MiPlaySeekBar ctor + QSControlMiPlayDetailHeader#updatePlayButton");
         } catch (Throwable t) {
