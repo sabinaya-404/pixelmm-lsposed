@@ -30,29 +30,36 @@ final class Reflect {
     }
 
     static Field findField(Class<?> owner, String name) {
+        String target = "field " + (owner == null ? "null" : owner.getName()) + "#" + name;
         for (Class<?> k = owner; k != null; k = k.getSuperclass()) {
             try {
                 Field f = k.getDeclaredField(name);
                 f.setAccessible(true);
                 return f;
-            } catch (Throwable ignored) {
+            } catch (NoSuchFieldException ignored) {
+                // keep walking up the hierarchy
+            } catch (Throwable t) {
+                throw new LookupException(target, t);
             }
         }
-        throw new LookupException("field " + owner.getName() + "#" + name,
-                new NoSuchFieldException(name));
+        throw new LookupException(target, new NoSuchFieldException(name));
     }
 
     static Method findMethod(Class<?> owner, String name, Class<?>... parameterTypes) {
+        String target = "method " + (owner == null ? "null" : owner.getName()) + "#" + name
+                + describe(parameterTypes);
         for (Class<?> k = owner; k != null; k = k.getSuperclass()) {
             try {
                 Method m = k.getDeclaredMethod(name, parameterTypes);
                 m.setAccessible(true);
                 return m;
-            } catch (Throwable ignored) {
+            } catch (NoSuchMethodException ignored) {
+                // keep walking up the hierarchy
+            } catch (Throwable t) {
+                throw new LookupException(target, t);
             }
         }
-        throw new LookupException("method " + owner.getName() + "#" + name
-                + describe(parameterTypes), new NoSuchMethodException(name));
+        throw new LookupException(target, new NoSuchMethodException(name));
     }
 
     static Constructor<?> findConstructor(Class<?> owner, Class<?>... parameterTypes) {
