@@ -4,11 +4,16 @@ All notable changes to PixelMM are documented here, newest first.
 Versions follow SemVer; release builds are published under
 [GitHub Releases](https://github.com/sabinaya-404/pixelmm-lsposed/releases).
 
-## [Unreleased]
+## [0.3.1] - 2026-12-13
 
-- Module icon (squiggle) shown in LSPosed Manager.
-- Before/after demo GIF in the README.
-- Internal: CI build workflow with unit tests and lint; Reflect unit tests.
+Small follow-up release. No visual or behavior changes beyond the icon.
+
+- Added the module icon (squiggle), shown in LSPosed Manager.
+- The load announcement line now goes through the same logger as every
+  other PixelMM line, so all log lines share the `PixelMM:` prefix.
+- Internal: round-cap paint is now per-thread, a seekbar is marked as
+  padded only after padding was applied, build toolchain updated
+  (Gradle 9.9.4, AGP 9.5.3, compileSdk 36), tests reset shared state.
 
 ## [0.3.0] - 2026-12-10
 
