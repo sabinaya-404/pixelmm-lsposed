@@ -1,15 +1,17 @@
-# pixelmm-lsposed
-
-An LSPosed module that gives the HyperOS media player the Pixel-style squiggly progress bar.
-
-[![Build](https://github.com/sabinaya-404/pixelmm-lsposed/actions/workflows/build.yml/badge.svg)](https://github.com/sabinaya-404/pixelmm-lsposed/actions/workflows/build.yml)
-[![Latest release](https://img.shields.io/github/v/release/sabinaya-404/pixelmm-lsposed)](https://github.com/sabinaya-404/pixelmm-lsposed/releases/latest)
-[![libxposed API](https://img.shields.io/badge/libxposed%20API-102-brightgreen)](https://github.com/libxposed/api)
-[![License](https://img.shields.io/github/license/sabinaya-404/pixelmm-lsposed)](LICENSE)
-
-<p align="center">
-  <img src="docs/before-after.gif" width="420" alt="Before: flat stock progress bar while playing. After: PixelMM squiggle bar while playing.">
-</p>
+<div align="center">
+  <img src="docs/logo.svg" width="150" alt="PixelMM icon">
+  <h1>PixelMM</h1>
+  <hr>
+  <p><strong>Pixel-style squiggly media progress bar for HyperOS, powered by LSPosed</strong></p>
+  <p>
+    <a href="https://github.com/sabinaya-404/pixelmm-lsposed/releases/latest"><img src="https://img.shields.io/github/v/release/sabinaya-404/pixelmm-lsposed" alt="Latest release"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/github/license/sabinaya-404/pixelmm-lsposed" alt="License"></a>
+    <img src="https://img.shields.io/badge/Platform-Android-green" alt="Platform Android">
+    <img src="https://img.shields.io/badge/Framework-LSPosed-7C3AED" alt="Framework LSPosed">
+    <img src="https://img.shields.io/badge/ROM-HyperOS%201-E76F51" alt="ROM HyperOS 1">
+    <a href="https://github.com/sabinaya-404/pixelmm-lsposed/actions/workflows/build.yml"><img src="https://github.com/sabinaya-404/pixelmm-lsposed/actions/workflows/build.yml/badge.svg" alt="Build"></a>
+  </p>
+</div>
 
 **Status:** Latest release `v0.3.1` (modern libxposed API; requires an LSPosed host with API 101+). Verified by the maintainer on one device and ROM; reports from other devices are welcome (see below).
 
