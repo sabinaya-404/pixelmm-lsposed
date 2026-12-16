@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="module_description">Pixel-style squiggly media progress bar for HyperOS SystemUI</string>
+    <string name="settings_title">PixelMM</string>
+    <string name="settings_subtitle">Changes apply after the next SystemUI restart or module update.</string>
+    <string name="settings_media_cards">Media cards (lock screen and shade)</string>
+    <string name="settings_control_center">Expanded Control Center panel</string>
 </resources>

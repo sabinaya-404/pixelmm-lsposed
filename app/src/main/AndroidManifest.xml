@@ -1,10 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
+        android:name=".PixelMmApp"
         android:label="PixelMM"
         android:description="@string/module_description"
         android:icon="@drawable/ic_pixelmm"
         android:dataExtractionRules="@xml/data_extraction_rules">
 
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="true"
+            android:label="PixelMM settings"
+            android:theme="@android:style/Theme.Material.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="de.robv.android.xposed.category.MODULE_SETTINGS" />
+            </intent-filter>
+        </activity>
     </application>
 </manifest>
