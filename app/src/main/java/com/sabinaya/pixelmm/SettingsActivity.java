@@ -18,6 +18,9 @@ public final class SettingsActivity extends Activity {
     private Switch mediaCardsSwitch;
     private Switch controlCenterSwitch;
 
+    /** True while a refresh sets switch states, so the listener ignores those changes. */
+    private boolean updatingSwitches;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -51,6 +54,13 @@ public final class SettingsActivity extends Activity {
         refreshSwitches();
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // The service binder can arrive after onCreate, so read the prefs again here.
+        refreshSwitches();
+    }
+
     private Switch switchRow(LinearLayout root, String label, String key) {
         Switch toggle = new Switch(this);
         toggle.setText(label);
@@ -62,6 +72,7 @@ public final class SettingsActivity extends Activity {
         params.topMargin = (int) (20 * getResources().getDisplayMetrics().density);
         toggle.setLayoutParams(params);
         toggle.setOnCheckedChangeListener((button, checked) -> {
+            if (updatingSwitches) return;
             XposedService service = PixelMmApp.service();
             if (service == null) {
                 toast("Open these settings from LSPosed Manager so changes can sync.");
@@ -92,8 +103,13 @@ public final class SettingsActivity extends Activity {
             } catch (Throwable ignored) {
             }
         }
-        mediaCardsSwitch.setChecked(mediaCards);
-        controlCenterSwitch.setChecked(controlCenter);
+        updatingSwitches = true;
+        try {
+            mediaCardsSwitch.setChecked(mediaCards);
+            controlCenterSwitch.setChecked(controlCenter);
+        } finally {
+            updatingSwitches = false;
+        }
     }
 
     private void toast(String message) {
