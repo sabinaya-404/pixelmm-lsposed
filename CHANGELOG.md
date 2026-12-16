@@ -4,10 +4,13 @@ All notable changes to PixelMM are documented here, newest first.
 Versions follow SemVer; release builds are published under
 [GitHub Releases](https://github.com/sabinaya-404/pixelmm-lsposed/releases).
 
-## [Unreleased]
+## [0.3.2] - 2026-12-16
 
 - Squiggle support for the expanded Control Center detail panel. The
   collapsed tile has no progress bar on HyperOS 1, so it is unchanged.
+- Internal: prevent duplicate MiPlay hook installs on retry, per-thread
+  round-cap paint, padded seekbars tracked as a locked set, and reflection
+  failures now report their real cause.
 
 ## [0.3.1] - 2026-12-13
 
