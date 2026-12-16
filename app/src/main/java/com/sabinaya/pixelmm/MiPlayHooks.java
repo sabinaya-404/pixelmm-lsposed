@@ -36,7 +36,7 @@ final class MiPlayHooks {
 
             installFromCache(cl, xposed);
 
-            Reflect.hook(xposed, create, chain -> {
+            SystemUiModule.track(Reflect.hook(xposed, create, chain -> {
                 Object result = chain.proceed();
                 try {
                     installFromPluginInstance(result, cl, xposed);
@@ -44,7 +44,7 @@ final class MiPlayHooks {
                     Diag.fail("controlcenter", "capture plugin classloader from PluginInstance", t);
                 }
                 return result;
-            });
+            }));
             Diag.ok("controlcenter", "capture=PluginInstance$Factory#create target=miui.systemui.plugin");
         } catch (Throwable t) {
             Diag.fail("controlcenter",
@@ -111,7 +111,7 @@ final class MiPlayHooks {
             Method isLocalPlaying = Reflect.findMethod(viewModelCls, "isLocalPlaying");
 
             if (!seekBarHooked) {
-                Reflect.hook(xposed, seekBarCtor, chain -> {
+                SystemUiModule.track(Reflect.hook(xposed, seekBarCtor, chain -> {
                     Object result = chain.proceed();
                     if (!FailureGuard.isDisabled("controlcenter")) {
                         try {
@@ -138,12 +138,12 @@ final class MiPlayHooks {
                         }
                     }
                     return result;
-                });
+                }));
                 seekBarHooked = true;
             }
 
             if (!updateButtonHooked) {
-                Reflect.hook(xposed, updatePlayButton, chain -> {
+                SystemUiModule.track(Reflect.hook(xposed, updatePlayButton, chain -> {
                     Object result = chain.proceed();
                     if (!FailureGuard.isDisabled("controlcenter")) {
                         try {
@@ -159,7 +159,7 @@ final class MiPlayHooks {
                         }
                     }
                     return result;
-                });
+                }));
                 updateButtonHooked = true;
             }
 

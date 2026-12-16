@@ -73,10 +73,10 @@ final class Reflect {
         }
     }
 
-    static void hook(XposedInterface xposed, Executable executable,
-                     XposedInterface.Hooker hooker) {
+    static XposedInterface.HookHandle hook(XposedInterface xposed, Executable executable,
+                                           XposedInterface.Hooker hooker) {
         try {
-            xposed.hook(executable).intercept(hooker);
+            return xposed.hook(executable).intercept(hooker);
         } catch (Throwable t) {
             throw new LookupException("hook " + executable, t);
         }

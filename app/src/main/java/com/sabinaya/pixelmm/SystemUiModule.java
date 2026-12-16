@@ -9,7 +9,9 @@ import android.widget.SeekBar;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 import java.util.Set;
 import java.util.WeakHashMap;
 
@@ -23,6 +25,14 @@ final class SystemUiModule {
     /** SeekBars already padded. */
     private static final Set<SeekBar> PADDED = Collections.synchronizedSet(
             Collections.newSetFromMap(new WeakHashMap<>()));
+
+    /** Live hook handles, tracked so a hot reload can retire the old generation. */
+    static final List<XposedInterface.HookHandle> HOOKS =
+            Collections.synchronizedList(new ArrayList<>());
+
+    static void track(XposedInterface.HookHandle handle) {
+        if (handle != null) HOOKS.add(handle);
+    }
 
     private SystemUiModule() {
     }
@@ -72,7 +82,7 @@ final class SystemUiModule {
             final Constructor<?> squigglyCtor = Reflect.findConstructor(squiggly);
             final Constructor<?> observerCtor = Reflect.findConstructor(observerCls, holderCls);
 
-            Reflect.hook(xposed, observerCtor, chain -> {
+            track(Reflect.hook(xposed, observerCtor, chain -> {
                 if (!FailureGuard.isDisabled("drawable")) {
                     SeekBar bar = seekBarOf(chain.getArg(0), fSeekBar);
                     if (bar != null) {
@@ -111,7 +121,7 @@ final class SystemUiModule {
                     }
                 }
                 return result;
-            });
+            }));
             Diag.ok("drawable", "class=" + squiggly.getName()
                     + " fields=MediaViewHolder#seekBar,"
                     + "SquigglyProgress#strokeWidth"
@@ -139,7 +149,7 @@ final class SystemUiModule {
             final Field fPlaying = Reflect.findField(progressCls, "playing");
             final Field fScrubbing = Reflect.findField(progressCls, "scrubbing");
 
-            Reflect.hook(xposed, onChanged, chain -> {
+            track(Reflect.hook(xposed, onChanged, chain -> {
                 Object result = chain.proceed();
 
                 if (FailureGuard.isDisabled("animate")) return result;
@@ -166,7 +176,7 @@ final class SystemUiModule {
                             "callback onChanged, after: resolve seekbar and setAnimate", t);
                 }
                 return result;
-            });
+            }));
             Diag.ok("animate", "fields="
                     + "SquigglyProgress#setAnimate,"
                     + "SeekBarObserver#holder,"
@@ -193,7 +203,7 @@ final class SystemUiModule {
                 return paint;
             });
 
-            Reflect.hook(xposed, draw, chain -> {
+            track(Reflect.hook(xposed, draw, chain -> {
                 Object result = chain.proceed();
 
                 if (FailureGuard.isDisabled("roundcap")) return result;
@@ -217,7 +227,7 @@ final class SystemUiModule {
                             "callback SquigglyProgress#draw, after: round cap", t);
                 }
                 return result;
-            });
+            }));
             Diag.ok("roundcap", "field=" + squiggly.getName() + "#linePaint"
                     + " target=SquigglyProgress#draw(Canvas)");
             return true;
