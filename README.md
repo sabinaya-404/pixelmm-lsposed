@@ -110,7 +110,7 @@ RELEASE_KEY_PASSWORD=<key password>
 ./gradlew assembleRelease
 ```
 
-On Windows use `gradlew.bat assembleRelease` instead. The signed APK will be available at `app/build/outputs/apk/release/app-release.apk`. Rename it to `PixelMM-v<versionName>.apk` (for example `PixelMM-v0.3.0.apk`) before attaching it to a GitHub release, matching the assets of previous releases.
+On Windows use `gradlew.bat assembleRelease` instead. The signed APK will be available at `app/build/outputs/apk/release/app-release.apk`. Rename it to `PixelMM-v<versionName>.apk` (for example `PixelMM-v0.3.2.apk`) before attaching it to a GitHub release, matching the assets of previous releases.
 
 ## Test on your device and report back
 
@@ -121,7 +121,7 @@ PixelMM is verified only on the device and ROM listed under "Tested on" above. T
 3. Open the **LSPosed log**, filter by `PixelMM`, and copy the `PixelMM:` lines. The important one is the summary, for example:
 
    ```
-   PixelMM: summary 3/3 attached version=0.2.1 sdk=33 build=TKQ1.221114.001 release-keys incremental=V816.0.11.0.TGKMIXM profile=baseline
+   PixelMM: summary 3/3 attached version=0.3.2 sdk=33 build=TKQ1.221114.001 release-keys incremental=V816.0.11.0.TGKMIXM profile=baseline
    ```
 
    If the count is less than `3/3`, include the `hook=... failed ...` lines as well.
