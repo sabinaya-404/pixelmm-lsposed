@@ -16,8 +16,10 @@
 
 package com.sabinaya.pixelmm;
 
+import android.content.Context;
 import android.util.Log;
 
+import io.github.libxposed.api.XposedInterface;
 import io.github.libxposed.api.XposedModule;
 
 /**
@@ -31,18 +33,7 @@ public class ModernHook extends XposedModule {
         try {
             if (!"com.android.systemui".equals(param.getPackageName())) return;
 
-            Diag.setLogger(new Diag.Logger() {
-                @Override
-                public void log(String message) {
-                    ModernHook.this.log(Log.INFO, "PixelMM", message);
-                }
-
-                @Override
-                public void log(Throwable t) {
-                    ModernHook.this.log(Log.ERROR, "PixelMM", String.valueOf(t), t);
-                }
-            });
-
+            setDiagLogger();
             Diag.log("loaded in " + param.getPackageName());
 
             SystemUiModule.install(param.getClassLoader(), this);
@@ -52,5 +43,48 @@ public class ModernHook extends XposedModule {
             } catch (Throwable ignored) {
             }
         }
+    }
+
+    @Override
+    public boolean onHotReloading(HotReloadingParam param) {
+        return true;
+    }
+
+    @Override
+    public void onHotReloaded(HotReloadedParam param) {
+        try {
+            for (XposedInterface.HookHandle handle : param.getOldHookHandles()) {
+                try {
+                    handle.unhook();
+                } catch (Throwable ignored) {
+                }
+            }
+            setDiagLogger();
+            Diag.log("hot reloaded, retired " + param.getOldHookHandles().size() + " old hooks");
+            Object app = Class.forName("android.app.ActivityThread")
+                    .getMethod("currentApplication").invoke(null);
+            if (app instanceof Context) {
+                SystemUiModule.install(((Context) app).getClassLoader(), this);
+            }
+        } catch (Throwable t) {
+            try {
+                log(Log.ERROR, "PixelMM", "hook=install failed target=ModernHook.onHotReloaded", t);
+            } catch (Throwable ignored) {
+            }
+        }
+    }
+
+    private void setDiagLogger() {
+        Diag.setLogger(new Diag.Logger() {
+            @Override
+            public void log(String message) {
+                ModernHook.this.log(Log.INFO, "PixelMM", message);
+            }
+
+            @Override
+            public void log(Throwable t) {
+                ModernHook.this.log(Log.ERROR, "PixelMM", String.valueOf(t), t);
+            }
+        });
     }
 }
