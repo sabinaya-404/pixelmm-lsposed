@@ -37,13 +37,22 @@ final class SystemUiModule {
     private SystemUiModule() {
     }
 
-    static void install(ClassLoader cl, XposedInterface xposed) {
+    static void install(ClassLoader cl, XposedInterface xposed,
+                        boolean mediaCards, boolean controlCenter) {
         int attached = 0;
         try {
-            if (hookSeekBarObserver(cl, xposed)) attached++;
-            if (hookOnChanged(cl, xposed)) attached++;
-            if (hookRoundCaps(cl, xposed)) attached++;
-            MiPlayHooks.installCapture(cl, xposed);
+            if (mediaCards) {
+                if (hookSeekBarObserver(cl, xposed)) attached++;
+                if (hookOnChanged(cl, xposed)) attached++;
+                if (hookRoundCaps(cl, xposed)) attached++;
+            } else {
+                Diag.log("surface media_cards off, core hooks skipped");
+            }
+            if (controlCenter) {
+                MiPlayHooks.installCapture(cl, xposed);
+            } else {
+                Diag.log("surface controlcenter off, panel hook skipped");
+            }
         } catch (Throwable t) {
             // Each hook already isolates its own failures; this guards the rest of install.
             Diag.fail("install", "SystemUiModule.install", t);

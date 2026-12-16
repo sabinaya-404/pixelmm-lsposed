@@ -17,6 +17,7 @@
 package com.sabinaya.pixelmm;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.util.Log;
 
 import io.github.libxposed.api.XposedInterface;
@@ -36,7 +37,8 @@ public class ModernHook extends XposedModule {
             setDiagLogger();
             Diag.log("loaded in " + param.getPackageName());
 
-            SystemUiModule.install(param.getClassLoader(), this);
+            boolean[] settings = readSettings();
+            SystemUiModule.install(param.getClassLoader(), this, settings[0], settings[1]);
         } catch (Throwable t) {
             try {
                 log(Log.ERROR, "PixelMM", "hook=install failed target=ModernHook.onPackageReady", t);
@@ -64,7 +66,8 @@ public class ModernHook extends XposedModule {
             Object app = Class.forName("android.app.ActivityThread")
                     .getMethod("currentApplication").invoke(null);
             if (app instanceof Context) {
-                SystemUiModule.install(((Context) app).getClassLoader(), this);
+                boolean[] settings = readSettings();
+                SystemUiModule.install(((Context) app).getClassLoader(), this, settings[0], settings[1]);
             }
         } catch (Throwable t) {
             try {
@@ -72,6 +75,21 @@ public class ModernHook extends XposedModule {
             } catch (Throwable ignored) {
             }
         }
+    }
+
+    /** Returns {mediaCards, controlCenter}, both defaulting to on when prefs are absent. */
+    private boolean[] readSettings() {
+        boolean mediaCards = true;
+        boolean controlCenter = true;
+        try {
+            SharedPreferences prefs = getRemotePreferences("settings");
+            if (prefs != null) {
+                mediaCards = prefs.getBoolean("media_cards", true);
+                controlCenter = prefs.getBoolean("controlcenter", true);
+            }
+        } catch (Throwable ignored) {
+        }
+        return new boolean[]{mediaCards, controlCenter};
     }
 
     private void setDiagLogger() {
