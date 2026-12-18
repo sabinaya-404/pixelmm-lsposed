@@ -4,6 +4,11 @@ All notable changes to PixelMM are documented here, newest first.
 Versions follow SemVer; release builds are published under
 [GitHub Releases](https://github.com/sabinaya-404/pixelmm-lsposed/releases).
 
+## [Unreleased]
+
+- Skip seekbar padding when the SquigglyProgress stroke width is zero, so a
+  bar is not marked padded and never retried.
+
 ## [0.3.2] - 2026-12-16
 
 - Squiggle support for the expanded Control Center detail panel. The

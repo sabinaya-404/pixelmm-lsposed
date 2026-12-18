@@ -116,10 +116,18 @@ final class SystemUiModule {
                             if (squiggly.isInstance(d)) {
                                 synchronized (PADDED) {
                                     if (!PADDED.contains(bar)) {
-                                        int pad = (int) Math.ceil(fStrokeWidth.getFloat(d) / 2f);
-                                        bar.setPadding(bar.getPaddingLeft() + pad, bar.getPaddingTop(),
-                                                bar.getPaddingRight() + pad, bar.getPaddingBottom());
-                                        PADDED.add(bar);
+                                        int pad = SquigglyPadding.paddingFor(fStrokeWidth.getFloat(d));
+                                        if (pad < 0) {
+                                            Diag.failureOnce("drawable",
+                                                    "callback SeekBarObserver ctor, after: pad drawable",
+                                                    new IllegalArgumentException("stroke width is zero"));
+                                        } else {
+                                            bar.setPadding(bar.getPaddingLeft() + pad,
+                                                    bar.getPaddingTop(),
+                                                    bar.getPaddingRight() + pad,
+                                                    bar.getPaddingBottom());
+                                            PADDED.add(bar);
+                                        }
                                     }
                                 }
                             }
