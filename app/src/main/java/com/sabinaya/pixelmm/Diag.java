@@ -52,6 +52,11 @@ final class Diag {
                 + " profile=" + profile(Build.VERSION.SDK_INT));
     }
 
+    /** The expanded Control Center hooks install later than the core ones, so they report apart. */
+    static void panelSummary(int attached, int total) {
+        log("panel summary " + attached + "/" + total + " attached");
+    }
+
     /** Detection only: SDK 33 is the one baseline verified on device; anything else is unclassified. */
     static String profile(int sdk) {
         return sdk == 33 ? "baseline" : "unknown";

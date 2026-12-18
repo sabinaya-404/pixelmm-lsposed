@@ -40,6 +40,7 @@ final class SystemUiModule {
     static void install(ClassLoader cl, XposedInterface xposed,
                         boolean mediaCards, boolean controlCenter) {
         int attached = 0;
+        int total = mediaCards ? 3 : 0;
         try {
             if (mediaCards) {
                 if (hookSeekBarObserver(cl, xposed)) attached++;
@@ -58,7 +59,7 @@ final class SystemUiModule {
             Diag.fail("install", "SystemUiModule.install", t);
         }
 
-        Diag.summary(attached, 3);
+        Diag.summary(attached, total);
     }
 
     /** Routes a runtime callback failure to the circuit breaker and the deduped log. */

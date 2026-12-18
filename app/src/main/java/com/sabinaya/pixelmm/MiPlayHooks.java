@@ -169,5 +169,6 @@ final class MiPlayHooks {
             Diag.fail("controlcenter",
                     "com.android.systemui.MiPlaySeekBar via plugin classloader", t);
         }
+        Diag.panelSummary((seekBarHooked ? 1 : 0) + (updateButtonHooked ? 1 : 0), 2);
     }
 }
