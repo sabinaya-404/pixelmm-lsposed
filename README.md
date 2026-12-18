@@ -110,7 +110,7 @@ RELEASE_KEY_PASSWORD=<key password>
 ./gradlew assembleRelease
 ```
 
-On Windows use `gradlew.bat assembleRelease` instead. The signed APK will be available at `app/build/outputs/apk/release/app-release.apk`. Rename it to `PixelMM-v<versionName>.apk` (for example `PixelMM-v0.3.2.apk`) before attaching it to a GitHub release, matching the assets of previous releases.
+On Windows use `gradlew.bat assembleRelease` instead. The signed APK will be available at `app/build/outputs/apk/release/app-release.apk`. Rename it to `PixelMM.v<versionName>.apk` (for example `PixelMM.v0.3.2.apk`) before attaching it to a GitHub release. Each version gets its own release; never replace an older release's APK.
 
 ## Test on your device and report back
 
@@ -122,16 +122,17 @@ PixelMM is verified only on the device and ROM listed under "Tested on" above. T
 
    ```
    PixelMM: summary 3/3 attached version=0.3.2 sdk=33 build=TKQ1.221114.001 release-keys incremental=V816.0.11.0.TGKMIXM profile=baseline
+   PixelMM: panel summary 2/2 attached
    ```
 
-   If the count is less than `3/3`, include the `hook=... failed ...` lines as well.
+   If either count is short, include the `hook=... failed ...` lines as well.
 4. [Open an issue](https://github.com/sabinaya-404/pixelmm-lsposed/issues/new) and paste the following filled in:
 
    ```
    Device (name + codename):
    ROM (name + version, e.g. Xiaomi.eu HyperOS 2 / V816...):
    Android version:
-   Working? (yes/no, and where you checked: lock screen / notification shade)
+   Working? (yes/no, and where you checked: lock screen / notification shade / expanded Control Center)
    PixelMM log lines:
    <paste here>
    ```

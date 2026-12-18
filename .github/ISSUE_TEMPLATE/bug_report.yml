@@ -35,7 +35,7 @@ body:
     id: result
     attributes:
       label: What happened?
-      description: Does the module load? Which hooks attach (if known)? Does the squiggly bar appear on the lock screen / notification shade? Control Center is not supported yet.
+      description: Does the module load? Which hooks attach (if known)? Does the squiggly bar appear on the lock screen / notification shade / expanded Control Center panel? (The collapsed Control Center tile has no progress bar on HyperOS 1.)
       placeholder: e.g. Loads fine, 3/3 attached, squiggle works on lock screen but not in the shade. Or summary shows 2/3 attached and the drawable hook fails.
     validations:
       required: true
@@ -45,7 +45,7 @@ body:
     attributes:
       label: PixelMM log lines
       description: In LSPosed Manager open Logs and filter by "PixelMM". Paste all PixelMM lines, especially the summary line (it contains version, sdk, ROM incremental build, and profile).
-      placeholder: "PixelMM: summary 3/3 attached version=0.3.0 sdk=33 build=... incremental=... profile=baseline"
+      placeholder: "PixelMM: summary 3/3 attached version=0.3.2 sdk=33 build=... incremental=... profile=baseline\nPixelMM: panel summary 2/2 attached"
       render: shell
     validations:
       required: true
