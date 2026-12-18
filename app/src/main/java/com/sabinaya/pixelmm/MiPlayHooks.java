@@ -113,7 +113,7 @@ final class MiPlayHooks {
             if (!seekBarHooked) {
                 SystemUiModule.track(Reflect.hook(xposed, seekBarCtor, chain -> {
                     Object result = chain.proceed();
-                    if (!FailureGuard.isDisabled("controlcenter")) {
+                    if (!FailureGuard.isDisabled("controlcenter-seekbar")) {
                         try {
                             SeekBar bar = (SeekBar) chain.getThisObject();
                             if (!squiggly.isInstance(bar.getProgressDrawable())) {
@@ -133,7 +133,7 @@ final class MiPlayHooks {
                                 setAnimate.invoke(d, playing);
                             }
                         } catch (Throwable t) {
-                            SystemUiModule.onRuntimeFailure("controlcenter",
+                            SystemUiModule.onRuntimeFailure("controlcenter-seekbar",
                                     "callback MiPlaySeekBar ctor, after: drawable swap", t);
                         }
                     }
@@ -145,7 +145,7 @@ final class MiPlayHooks {
             if (!updateButtonHooked) {
                 SystemUiModule.track(Reflect.hook(xposed, updatePlayButton, chain -> {
                     Object result = chain.proceed();
-                    if (!FailureGuard.isDisabled("controlcenter")) {
+                    if (!FailureGuard.isDisabled("controlcenter-button")) {
                         try {
                             SeekBar bar = (SeekBar) fSeekBar.get(chain.getThisObject());
                             Drawable d = bar.getProgressDrawable();
@@ -154,7 +154,7 @@ final class MiPlayHooks {
                                 setAnimate.invoke(d, playing);
                             }
                         } catch (Throwable t) {
-                            SystemUiModule.onRuntimeFailure("controlcenter",
+                            SystemUiModule.onRuntimeFailure("controlcenter-button",
                                     "callback QSControlMiPlayDetailHeader#updatePlayButton, after: setAnimate", t);
                         }
                     }
