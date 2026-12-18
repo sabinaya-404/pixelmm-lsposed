@@ -41,6 +41,44 @@ jobs:
           chmod +x gradlew
           ./gradlew testDebugUnitTest lintDebug assembleDebug --no-daemon
 
+      - name: Build release APK with an ephemeral keystore
+        run: |
+          keytool -genkeypair -v \
+            -keystore "$RUNNER_TEMP/release.jks" \
+            -alias ci -keyalg RSA -keysize 2048 -validity 3650 \
+            -storepass pixelmm-ci -keypass pixelmm-ci \
+            -dname "CN=PixelMM CI, OU=CI, O=PixelMM, L=NA, ST=NA, C=NA"
+          rm -f local.properties
+          {
+            echo "RELEASE_STORE_FILE=$RUNNER_TEMP/release.jks"
+            echo "RELEASE_STORE_PASSWORD=pixelmm-ci"
+            echo "RELEASE_KEY_ALIAS=ci"
+            echo "RELEASE_KEY_PASSWORD=pixelmm-ci"
+          } > local.properties
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Verify the shrunk APK keeps the Xposed entry
+        run: |
+          APK=app/build/outputs/apk/release/app-release.apk
+          for f in module.prop java_init.list scope.list; do
+            unzip -l "$APK" | grep -q "META-INF/xposed/$f" \
+              || { echo "missing META-INF/xposed/$f"; exit 1; }
+          done
+
+          PROPS=$(unzip -p "$APK" META-INF/xposed/module.prop | tr -d '\r')
+          echo "$PROPS" | grep -qx "minApiVersion=101"
+          echo "$PROPS" | grep -qx "targetApiVersion=102"
+          echo "$PROPS" | grep -qx "staticScope=true"
+          echo "$PROPS" | grep -qx "autoHotReload=true"
+          unzip -p "$APK" META-INF/xposed/scope.list | tr -d '\r' | grep -qx "com.android.systemui"
+
+          ENTRY=$(unzip -p "$APK" META-INF/xposed/java_init.list | tr -d '\r' | head -n1)
+          test -n "$ENTRY" || { echo "java_init.list is empty"; exit 1; }
+          unzip -o -q "$APK" classes.dex -d "$RUNNER_TEMP/apk"
+          "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/36.0.0/dexdump" \
+            "$RUNNER_TEMP/apk/classes.dex" | grep -F "Class descriptor  : 'L$ENTRY;'"
+          echo "Xposed entry L$ENTRY; is present in the shrunk dex"
+
       - name: Upload debug APK
         uses: actions/upload-artifact@v7
         with:
