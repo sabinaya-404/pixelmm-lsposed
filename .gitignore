@@ -9,4 +9,5 @@ local.properties
 *.jks
 *.keystore
 work/
+/HyperOS3/
 
