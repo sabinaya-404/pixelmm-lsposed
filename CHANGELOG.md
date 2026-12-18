@@ -6,6 +6,8 @@ Versions follow SemVer; release builds are published under
 
 ## [Unreleased]
 
+- Requires an LSPosed host with API 102. The old 101 minimum was untested, and
+  hot reload is a 102 feature.
 - Skip seekbar padding when the SquigglyProgress stroke width is zero, so a
   bar is not marked padded and never retried.
 
