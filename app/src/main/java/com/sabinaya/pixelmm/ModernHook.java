@@ -29,6 +29,9 @@ import io.github.libxposed.api.XposedModule;
  */
 public class ModernHook extends XposedModule {
 
+    /** Last settings read successfully, so a prefs error does not force both surfaces back on. */
+    private static volatile boolean[] lastSettings;
+
     @Override
     public void onPackageReady(PackageReadyParam param) {
         try {
@@ -88,9 +91,17 @@ public class ModernHook extends XposedModule {
                 mediaCards = prefs.getBoolean("media_cards", true);
                 controlCenter = prefs.getBoolean("controlcenter", true);
                 source = "prefs";
+                lastSettings = new boolean[]{mediaCards, controlCenter};
             }
         } catch (Throwable t) {
-            source = "defaults (prefs error: " + t + ")";
+            boolean[] cached = lastSettings;
+            if (cached != null) {
+                mediaCards = cached[0];
+                controlCenter = cached[1];
+                source = "cached (prefs error: " + t + ")";
+            } else {
+                source = "defaults (prefs error: " + t + ")";
+            }
         }
         Diag.log("settings source=" + source + " media_cards=" + mediaCards
                 + " controlcenter=" + controlCenter);
