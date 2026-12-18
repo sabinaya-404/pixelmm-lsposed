@@ -40,6 +40,19 @@ public class FailureGuardTest {
     }
 
     @Test
+    public void successResetsTheFailureCount() {
+        String hook = "roundcap";
+
+        for (int i = 0; i < FailureGuard.MAX_RUNTIME_FAILURES_PER_HOOK - 1; i++) {
+            assertFalse(FailureGuard.recordFailure(hook));
+        }
+        FailureGuard.recordSuccess(hook);
+
+        assertFalse(FailureGuard.recordFailure(hook));
+        assertFalse(FailureGuard.isDisabled(hook));
+    }
+
+    @Test
     public void hooksAreIndependent() {
         String tripped = "hook-a";
         String healthy = "hook-b";

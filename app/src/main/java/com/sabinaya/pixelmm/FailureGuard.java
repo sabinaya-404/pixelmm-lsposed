@@ -29,6 +29,14 @@ final class FailureGuard {
         return failures >= MAX_RUNTIME_FAILURES_PER_HOOK && DISABLED.add(hook);
     }
 
+    /**
+     * Records one successful callback, restarting the count. Only consecutive failures
+     * trip the breaker, which matters for per-frame hooks such as the round cap.
+     */
+    static void recordSuccess(String hook) {
+        FAILURES.remove(hook);
+    }
+
     /** Test-only: clears all failure counts and disabled hooks between tests. */
     static void resetForTest() {
         FAILURES.clear();

@@ -239,6 +239,8 @@ final class SystemUiModule {
                     c.clipRect(b.right, cy - r - 1f, b.right + r + 1f, cy + r + 1f);
                     c.drawCircle(b.right, cy, r, paint);
                     c.restore();
+                    // Runs every frame, so only a run of consecutive failures should trip it.
+                    FailureGuard.recordSuccess("roundcap");
                 } catch (Throwable t) {
                     onRuntimeFailure("roundcap",
                             "callback SquigglyProgress#draw, after: round cap", t);
