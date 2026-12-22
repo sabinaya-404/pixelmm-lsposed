@@ -5,4 +5,15 @@
     <string name="settings_subtitle">Changes apply after the next SystemUI restart or module update.</string>
     <string name="settings_media_cards">Media cards (lock screen and shade)</string>
     <string name="settings_control_center">Expanded Control Center panel</string>
+    <string name="settings_new_subtitle">Changes apply after the next SystemUI restart or hot reload.</string>
+    <string name="settings_appearance">Settings app appearance</string>
+    <string name="settings_appearance_description">Changes only how this screen looks. It does not change PixelMM behavior.</string>
+    <string name="settings_behavior">Module behavior</string>
+    <string name="settings_media_cards_description">Controls the squiggly media progress bar on the lock screen and notification shade.</string>
+    <string name="settings_control_center_description">Controls the expanded Control Center panel hook.</string>
+    <string name="settings_loading">Loading settings…</string>
+    <string name="settings_open_from_manager">Open these settings from LSPosed Manager so changes can sync.</string>
+    <string name="settings_saved">Saved. Restart SystemUI or hot reload to apply.</string>
+    <string name="settings_save_failed">Could not save settings.</string>
+    <string name="settings_open_new">Open new settings</string>
 </resources>

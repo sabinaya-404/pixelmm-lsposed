@@ -1,10 +1,12 @@
 package com.sabinaya.pixelmm;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -47,8 +49,9 @@ public final class SettingsActivity extends Activity {
         subtitle.setLayoutParams(subtitleParams);
         root.addView(subtitle);
 
-        mediaCardsSwitch = switchRow(root, getString(R.string.settings_media_cards), "media_cards");
-        controlCenterSwitch = switchRow(root, getString(R.string.settings_control_center), "controlcenter");
+        mediaCardsSwitch = switchRow(root, getString(R.string.settings_media_cards), SettingsStore.KEY_MEDIA_CARDS);
+        controlCenterSwitch = switchRow(root, getString(R.string.settings_control_center), SettingsStore.KEY_CONTROL_CENTER);
+        openNewSettingsButton(root);
 
         setContentView(root);
         refreshSwitches();
@@ -80,7 +83,8 @@ public final class SettingsActivity extends Activity {
                 return;
             }
             try {
-                service.getRemotePreferences("settings").edit().putBoolean(key, checked).apply();
+                service.getRemotePreferences(SettingsStore.PREFS_NAME)
+                        .edit().putBoolean(key, checked).apply();
                 toast("Saved. Restart SystemUI to apply.");
             } catch (Throwable t) {
                 toast("Could not save: " + t.getMessage());
@@ -91,15 +95,34 @@ public final class SettingsActivity extends Activity {
         return toggle;
     }
 
+    private void openNewSettingsButton(LinearLayout root) {
+        Button button = new Button(this);
+        button.setText(R.string.settings_open_new);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        params.topMargin = (int) (20 * getResources().getDisplayMetrics().density);
+        button.setLayoutParams(params);
+        button.setOnClickListener(v -> openNewSettings());
+        root.addView(button);
+    }
+
+    private void openNewSettings() {
+        try {
+            startActivity(new Intent(this, ComposeSettingsActivity.class));
+        } catch (Throwable t) {
+            toast("Could not open the new settings screen.");
+        }
+    }
+
     private void refreshSwitches() {
         XposedService service = PixelMmApp.service();
         boolean mediaCards = true;
         boolean controlCenter = true;
         if (service != null) {
             try {
-                SharedPreferences prefs = service.getRemotePreferences("settings");
-                mediaCards = prefs.getBoolean("media_cards", true);
-                controlCenter = prefs.getBoolean("controlcenter", true);
+                SharedPreferences prefs = service.getRemotePreferences(SettingsStore.PREFS_NAME);
+                mediaCards = prefs.getBoolean(SettingsStore.KEY_MEDIA_CARDS, true);
+                controlCenter = prefs.getBoolean(SettingsStore.KEY_CONTROL_CENTER, true);
             } catch (Throwable ignored) {
             }
         }
