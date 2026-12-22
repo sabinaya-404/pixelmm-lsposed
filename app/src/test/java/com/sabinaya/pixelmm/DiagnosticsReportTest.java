@@ -33,5 +33,6 @@ public class DiagnosticsReportTest {
                 "build", "incremental", true, true, null, "never");
 
         assertTrue(report.contains("hooks=" + DiagnosticsReport.NO_STATUS));
+        assertTrue(report.contains(DiagnosticsReport.STATUS_HINT));
     }
 }

@@ -3,8 +3,10 @@ package com.sabinaya.pixelmm;
 /** Builds the plain-text diagnostic report users paste into bug reports. */
 final class DiagnosticsReport {
 
-    static final String NO_STATUS =
-            "not reported yet (restart SystemUI after enabling PixelMM)";
+    static final String NO_STATUS = "unknown";
+
+    static final String STATUS_HINT =
+            "paste the PixelMM summary lines from LSPosed Manager logs";
 
     private DiagnosticsReport() {
     }
@@ -24,7 +26,11 @@ final class DiagnosticsReport {
         report.append("incremental=").append(incremental).append('\n');
         report.append("media_cards=").append(mediaCards).append('\n');
         report.append("controlcenter=").append(controlCenter).append('\n');
-        report.append("hooks=").append(status).append('\n');
+        report.append("hooks=").append(status);
+        if (NO_STATUS.equals(status)) {
+            report.append(" (").append(STATUS_HINT).append(')');
+        }
+        report.append('\n');
         report.append("statusUpdatedAt=").append(statusUpdatedAt);
         return report.toString();
     }

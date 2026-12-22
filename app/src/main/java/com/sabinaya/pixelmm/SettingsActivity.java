@@ -139,7 +139,8 @@ public final class SettingsActivity extends Activity {
         if (statusView != null) {
             // Remote prefs are read-only inside the hooked process, so hooks cannot
             // write their status back here; the summary lines live in LSPosed logs.
-            statusView.setText("Hook status: check the summary lines in LSPosed Manager logs.");
+            statusView.setText("Hook status: " + DiagnosticsReport.NO_STATUS
+                    + " (" + DiagnosticsReport.STATUS_HINT + ")");
         }
         updatingSwitches = true;
         try {
