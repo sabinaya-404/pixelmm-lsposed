@@ -1,14 +1,21 @@
 package com.sabinaya.pixelmm;
 
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import java.text.DateFormat;
+import java.util.Date;
 
 import io.github.libxposed.service.XposedService;
 
@@ -17,6 +24,12 @@ public final class SettingsActivity extends Activity {
 
     private Switch mediaCardsSwitch;
     private Switch controlCenterSwitch;
+    private TextView statusView;
+
+    private boolean currentMediaCards = true;
+    private boolean currentControlCenter = true;
+    private String currentStatus;
+    private long currentStatusTime;
 
     /** True while a refresh sets switch states, so the listener ignores those changes. */
     private boolean updatingSwitches;
@@ -50,6 +63,24 @@ public final class SettingsActivity extends Activity {
         mediaCardsSwitch = switchRow(root, getString(R.string.settings_media_cards), "media_cards");
         controlCenterSwitch = switchRow(root, getString(R.string.settings_control_center), "controlcenter");
 
+        statusView = new TextView(this);
+        statusView.setTextColor(Color.parseColor("#BDBDBD"));
+        statusView.setTextSize(14);
+        LinearLayout.LayoutParams statusParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        statusParams.topMargin = pad;
+        statusView.setLayoutParams(statusParams);
+        root.addView(statusView);
+
+        Button copyReport = new Button(this);
+        copyReport.setText("Copy diagnostic report");
+        LinearLayout.LayoutParams copyParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        copyParams.topMargin = pad / 2;
+        copyReport.setLayoutParams(copyParams);
+        copyReport.setOnClickListener(v -> copyReport());
+        root.addView(copyReport);
+
         setContentView(root);
         refreshSwitches();
     }
@@ -81,6 +112,11 @@ public final class SettingsActivity extends Activity {
             }
             try {
                 service.getRemotePreferences("settings").edit().putBoolean(key, checked).apply();
+                if ("media_cards".equals(key)) {
+                    currentMediaCards = checked;
+                } else {
+                    currentControlCenter = checked;
+                }
                 toast("Saved. Restart SystemUI to apply.");
             } catch (Throwable t) {
                 toast("Could not save: " + t.getMessage());
@@ -95,13 +131,24 @@ public final class SettingsActivity extends Activity {
         XposedService service = PixelMmApp.service();
         boolean mediaCards = true;
         boolean controlCenter = true;
+        currentStatus = null;
+        currentStatusTime = 0;
         if (service != null) {
             try {
                 SharedPreferences prefs = service.getRemotePreferences("settings");
                 mediaCards = prefs.getBoolean("media_cards", true);
                 controlCenter = prefs.getBoolean("controlcenter", true);
+                currentStatus = prefs.getString(Diag.STATUS_KEY, null);
+                currentStatusTime = prefs.getLong(Diag.STATUS_TIME_KEY, 0);
             } catch (Throwable ignored) {
             }
+        }
+        currentMediaCards = mediaCards;
+        currentControlCenter = controlCenter;
+        if (statusView != null) {
+            String status = currentStatus == null || currentStatus.isEmpty()
+                    ? DiagnosticsReport.NO_STATUS : currentStatus;
+            statusView.setText("Hook status: " + status);
         }
         updatingSwitches = true;
         try {
@@ -110,6 +157,26 @@ public final class SettingsActivity extends Activity {
         } finally {
             updatingSwitches = false;
         }
+    }
+
+    private void copyReport() {
+        String updatedAt = currentStatusTime > 0
+                ? DateFormat.getDateTimeInstance().format(new Date(currentStatusTime))
+                : "never";
+        String report = DiagnosticsReport.build(
+                BuildConfig.VERSION_NAME,
+                Build.MANUFACTURER + " " + Build.MODEL,
+                Build.VERSION.SDK_INT,
+                Diag.profile(Build.VERSION.SDK_INT),
+                Build.DISPLAY,
+                Build.VERSION.INCREMENTAL,
+                currentMediaCards,
+                currentControlCenter,
+                currentStatus,
+                updatedAt);
+        ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+        clipboard.setPrimaryClip(ClipData.newPlainText("PixelMM diagnostics", report));
+        toast("Diagnostic report copied.");
     }
 
     private void toast(String message) {
