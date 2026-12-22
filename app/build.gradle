@@ -1,6 +1,7 @@
 
 plugins {
     id 'com.android.application'
+    id 'org.jetbrains.kotlin.plugin.compose'
 }
 
 def signingProperties = new Properties()
@@ -67,6 +68,7 @@ android {
 
     buildFeatures {
         buildConfig = true
+        compose = true
     }
     packaging {
         resources {
@@ -82,6 +84,14 @@ android {
 dependencies {
     compileOnly 'io.github.libxposed:api:102.0.0'
     implementation 'io.github.libxposed:service:101.0.0'
+
+    def composeBom = platform('androidx.compose:compose-bom:2026.03.01')
+    implementation composeBom
+    implementation 'androidx.activity:activity-compose:1.13.0'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.compose.ui:ui-tooling-preview'
+    debugImplementation 'androidx.compose.ui:ui-tooling'
+
     testImplementation 'junit:junit:4.13.2'
 }
 
