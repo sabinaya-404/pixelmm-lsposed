@@ -5,6 +5,8 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
+import java.util.concurrent.atomic.AtomicInteger;
+
 import org.junit.Before;
 import org.junit.Test;
 
@@ -82,6 +84,31 @@ public class DiagTest {
         assertTrue(status.contains("panel=1/2"));
         assertTrue(status.contains("hook=animate"));
         assertTrue(status.contains("IllegalStateException"));
+    }
+
+    @Test
+    public void statusListenerRunsOnEveryStatusChange() {
+        AtomicInteger calls = new AtomicInteger();
+        Diag.setStatusListener(calls::incrementAndGet);
+
+        Diag.summary(3, 3);
+        Diag.panelSummary(2, 2);
+        Diag.fail("animate", "target", new RuntimeException("probe"));
+
+        assertEquals(3, calls.get());
+    }
+
+    @Test
+    public void failingStatusListenerDoesNotBreakReporting() {
+        Diag.setStatusListener(() -> {
+            throw new RuntimeException("listener failure probe");
+        });
+
+        Diag.summary(1, 3);
+        Diag.panelSummary(0, 2);
+        Diag.fail("animate", "target", new RuntimeException("probe"));
+
+        assertTrue(Diag.statusLine().contains("core=1/3"));
     }
 
     @Test
