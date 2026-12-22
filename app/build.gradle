@@ -33,7 +33,7 @@ def hasReleaseSigning = missingSigningProps.isEmpty()
 
 android {
     namespace = 'com.sabinaya.pixelmm'
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = 'com.sabinaya.pixelmm'
