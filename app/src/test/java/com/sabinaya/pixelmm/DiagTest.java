@@ -66,6 +66,25 @@ public class DiagTest {
     }
 
     @Test
+    public void statusStartsAsNotReported() {
+        assertEquals("core=not reported panel=not reported lastFailure=none", Diag.statusLine());
+    }
+
+    @Test
+    public void statusCapturesSummariesAndLastFailure() {
+        Diag.summary(2, 3);
+        Diag.panelSummary(1, 2);
+        Diag.fail("animate", "SeekBarObserver#onChanged",
+                new IllegalStateException("missing method"));
+
+        String status = Diag.statusLine();
+        assertTrue(status.contains("core=2/3"));
+        assertTrue(status.contains("panel=1/2"));
+        assertTrue(status.contains("hook=animate"));
+        assertTrue(status.contains("IllegalStateException"));
+    }
+
+    @Test
     public void differentTargetsWithinOneHookAreIndependent() {
         String seekBar = "field MediaViewHolder#seekBar";
         String strokeWidth = "field SquigglyProgress#strokeWidth";
