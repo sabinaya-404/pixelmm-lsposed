@@ -28,28 +28,8 @@ final class Diag {
     private static volatile int panelTotal;
     private static volatile String lastFailure;
 
-    /** Remote-pref keys holding the last status snapshot, read back by the settings screen. */
-    static final String STATUS_KEY = "diag_status";
-    static final String STATUS_TIME_KEY = "diag_status_time";
-
-    /** Runs after every status change so the entry point can persist it; may be null. */
-    private static volatile Runnable statusListener;
-
     static void setLogger(Logger logger) {
         Diag.logger = logger;
-    }
-
-    static void setStatusListener(Runnable listener) {
-        Diag.statusListener = listener;
-    }
-
-    private static void notifyStatusChanged() {
-        Runnable listener = statusListener;
-        if (listener == null) return;
-        try {
-            listener.run();
-        } catch (Throwable ignored) {
-        }
     }
 
     /** One-line status snapshot for the settings screen, or "not reported" before any hook ran. */
@@ -69,7 +49,6 @@ final class Diag {
 
     static void fail(String hook, String target, Throwable t) {
         lastFailure = "hook=" + hook + " target=" + target + " exception=" + describe(t);
-        notifyStatusChanged();
         log("hook=" + hook + " failed target=" + target + " exception=" + describe(t));
         log(t);
     }
@@ -83,7 +62,6 @@ final class Diag {
     static void summary(int attached, int total) {
         coreAttached = attached;
         coreTotal = total;
-        notifyStatusChanged();
         log("summary " + attached + "/" + total + " attached"
                 + " version=" + BuildConfig.VERSION_NAME
                 + " sdk=" + Build.VERSION.SDK_INT
@@ -96,7 +74,6 @@ final class Diag {
     static void panelSummary(int attached, int total) {
         panelAttached = attached;
         panelTotal = total;
-        notifyStatusChanged();
         log("panel summary " + attached + "/" + total + " attached");
     }
 
@@ -142,7 +119,6 @@ final class Diag {
         panelAttached = -1;
         panelTotal = 0;
         lastFailure = null;
-        statusListener = null;
     }
 
     private static String describe(Throwable t) {

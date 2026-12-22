@@ -108,22 +108,7 @@ public class ModernHook extends XposedModule {
         return new boolean[]{mediaCards, controlCenter};
     }
 
-    /** Writes the latest hook status into remote prefs so the settings screen can show it. */
-    private void persistStatus() {
-        try {
-            SharedPreferences prefs = getRemotePreferences("settings");
-            if (prefs != null) {
-                prefs.edit()
-                        .putString(Diag.STATUS_KEY, Diag.statusLine())
-                        .putLong(Diag.STATUS_TIME_KEY, System.currentTimeMillis())
-                        .apply();
-            }
-        } catch (Throwable ignored) {
-        }
-    }
-
     private void setDiagLogger() {
-        Diag.setStatusListener(this::persistStatus);
         Diag.setLogger(new Diag.Logger() {
             @Override
             public void log(String message) {

@@ -14,9 +14,6 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import java.text.DateFormat;
-import java.util.Date;
-
 import io.github.libxposed.service.XposedService;
 
 /** Two surface toggles backed by remote preferences, applied over hot reload. */
@@ -28,8 +25,6 @@ public final class SettingsActivity extends Activity {
 
     private boolean currentMediaCards = true;
     private boolean currentControlCenter = true;
-    private String currentStatus;
-    private long currentStatusTime;
 
     /** True while a refresh sets switch states, so the listener ignores those changes. */
     private boolean updatingSwitches;
@@ -131,24 +126,20 @@ public final class SettingsActivity extends Activity {
         XposedService service = PixelMmApp.service();
         boolean mediaCards = true;
         boolean controlCenter = true;
-        currentStatus = null;
-        currentStatusTime = 0;
         if (service != null) {
             try {
                 SharedPreferences prefs = service.getRemotePreferences("settings");
                 mediaCards = prefs.getBoolean("media_cards", true);
                 controlCenter = prefs.getBoolean("controlcenter", true);
-                currentStatus = prefs.getString(Diag.STATUS_KEY, null);
-                currentStatusTime = prefs.getLong(Diag.STATUS_TIME_KEY, 0);
             } catch (Throwable ignored) {
             }
         }
         currentMediaCards = mediaCards;
         currentControlCenter = controlCenter;
         if (statusView != null) {
-            String status = currentStatus == null || currentStatus.isEmpty()
-                    ? DiagnosticsReport.NO_STATUS : currentStatus;
-            statusView.setText("Hook status: " + status);
+            // Remote prefs are read-only inside the hooked process, so hooks cannot
+            // write their status back here; the summary lines live in LSPosed logs.
+            statusView.setText("Hook status: check the summary lines in LSPosed Manager logs.");
         }
         updatingSwitches = true;
         try {
@@ -160,9 +151,6 @@ public final class SettingsActivity extends Activity {
     }
 
     private void copyReport() {
-        String updatedAt = currentStatusTime > 0
-                ? DateFormat.getDateTimeInstance().format(new Date(currentStatusTime))
-                : "never";
         String report = DiagnosticsReport.build(
                 BuildConfig.VERSION_NAME,
                 Build.MANUFACTURER + " " + Build.MODEL,
@@ -172,8 +160,8 @@ public final class SettingsActivity extends Activity {
                 Build.VERSION.INCREMENTAL,
                 currentMediaCards,
                 currentControlCenter,
-                currentStatus,
-                updatedAt);
+                DiagnosticsReport.NO_STATUS,
+                "n/a");
         ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
         clipboard.setPrimaryClip(ClipData.newPlainText("PixelMM diagnostics", report));
         toast("Diagnostic report copied.");
