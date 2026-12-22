@@ -1,6 +1,7 @@
 package com.sabinaya.pixelmm;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.SharedPreferences;
@@ -13,6 +14,9 @@ import android.widget.LinearLayout;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
 
 import io.github.libxposed.service.XposedService;
 
@@ -75,6 +79,15 @@ public final class SettingsActivity extends Activity {
         copyReport.setLayoutParams(copyParams);
         copyReport.setOnClickListener(v -> copyReport());
         root.addView(copyReport);
+
+        Button restartSystemUi = new Button(this);
+        restartSystemUi.setText(R.string.settings_restart_systemui);
+        LinearLayout.LayoutParams restartParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        restartParams.topMargin = pad / 2;
+        restartSystemUi.setLayoutParams(restartParams);
+        restartSystemUi.setOnClickListener(v -> confirmRestartSystemUi());
+        root.addView(restartSystemUi);
 
         setContentView(root);
         refreshSwitches();
@@ -166,6 +179,47 @@ public final class SettingsActivity extends Activity {
         ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
         clipboard.setPrimaryClip(ClipData.newPlainText("PixelMM diagnostics", report));
         toast("Diagnostic report copied.");
+    }
+
+    private void confirmRestartSystemUi() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.settings_restart_title)
+                .setMessage(R.string.settings_restart_message)
+                .setPositiveButton(R.string.settings_restart_confirm,
+                        (dialog, which) -> restartSystemUi())
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void restartSystemUi() {
+        new Thread(() -> {
+            String error = null;
+            try {
+                // SystemUI is a persistent system app, so the system restarts it after the kill.
+                Process process = Runtime.getRuntime().exec(new String[]{
+                        "su", "-c",
+                        "killall com.android.systemui || pkill -f com.android.systemui"});
+                process.getOutputStream().close();
+                try (BufferedReader output = new BufferedReader(
+                        new InputStreamReader(process.getInputStream()))) {
+                    String line;
+                    StringBuilder text = new StringBuilder();
+                    while ((line = output.readLine()) != null) {
+                        text.append(line).append(' ');
+                    }
+                    if (text.length() > 0) error = text.toString().trim();
+                }
+                int exit = process.waitFor();
+                // A denied su request exits non-zero without running the command.
+                if (exit != 0 && error == null) error = getString(R.string.settings_restart_denied);
+            } catch (Throwable t) {
+                error = t.getMessage() == null ? t.toString() : t.getMessage();
+            }
+            String message = error == null
+                    ? getString(R.string.settings_restart_started)
+                    : getString(R.string.settings_restart_failed, error);
+            runOnUiThread(() -> Toast.makeText(this, message, Toast.LENGTH_LONG).show());
+        }, "pixelmm-restart-systemui").start();
     }
 
     private void toast(String message) {

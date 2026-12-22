@@ -5,4 +5,11 @@
     <string name="settings_subtitle">Changes apply after the next SystemUI restart or module update.</string>
     <string name="settings_media_cards">Media cards (lock screen and shade)</string>
     <string name="settings_control_center">Expanded Control Center panel</string>
+    <string name="settings_restart_systemui">Restart SystemUI</string>
+    <string name="settings_restart_title">Restart SystemUI?</string>
+    <string name="settings_restart_message">The notification shade and lock screen will restart briefly. This needs root access.</string>
+    <string name="settings_restart_confirm">Restart</string>
+    <string name="settings_restart_started">Restarting SystemUI…</string>
+    <string name="settings_restart_failed">Restart failed: %1$s</string>
+    <string name="settings_restart_denied">root access denied, allow PixelMM in Magisk and try again</string>
 </resources>
