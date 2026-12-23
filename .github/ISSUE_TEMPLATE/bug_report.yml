@@ -45,7 +45,7 @@ body:
     attributes:
       label: PixelMM log lines
       description: In LSPosed Manager open Logs and filter by "PixelMM". Paste all PixelMM lines, especially the summary line (it contains version, sdk, ROM incremental build, and profile).
-      placeholder: "PixelMM: summary 3/3 attached version=0.3.2 sdk=33 build=... incremental=... profile=baseline\nPixelMM: panel summary 2/2 attached"
+      placeholder: "PixelMM: summary 3/3 attached version=0.4.0 sdk=33 build=... incremental=... profile=baseline\nPixelMM: panel summary 2/2 attached"
       render: shell
     validations:
       required: true

@@ -4,7 +4,7 @@ All notable changes to PixelMM are documented here, newest first.
 Versions follow SemVer; release builds are published under
 [GitHub Releases](https://github.com/sabinaya-404/pixelmm-lsposed/releases).
 
-## [Unreleased]
+## [0.4.0] - 2026-12-23
 
 - Settings screen with switches for the media cards (lock screen and shade)
   and the expanded Control Center panel, backed by the module's remote
@@ -15,8 +15,8 @@ Versions follow SemVer; release builds are published under
   (version, device, SDK, profile, build, settings) to the clipboard.
 - Restart SystemUI button in settings, behind a confirmation dialog. It needs
   root access.
-- Requires an LSPosed host with API 102. The old 101 minimum was untested, and
-  hot reload is a 102 feature.
+- Breaking change: requires an LSPosed host with API 102. The old 101 minimum
+  was untested, and hot reload is a 102 feature.
 - Build against SDK 37 and libxposed service 102.
 - Skip seekbar padding when the SquigglyProgress stroke width is zero, so a
   bar is not marked padded and never retried.
@@ -25,6 +25,8 @@ Versions follow SemVer; release builds are published under
 - Give each expanded Control Center hook its own breaker bucket.
 - Keep the last settings when remote preferences fail to read.
 - Log the settings source and values at load.
+- Reset per-generation hook state and hand the SystemUI classloader across hot
+  reloads, so a failed reload can no longer leave SystemUI silently unhooked.
 - Report the expanded Control Center hook summary separately and derive the
   core hook total.
 - Internal: enable R8 shrinking for release builds, and have CI verify the

@@ -13,7 +13,7 @@
   </p>
 </div>
 
-**Status:** Latest release `v0.3.2` (modern libxposed API; requires an LSPosed host with API 102+). Verified by the maintainer on one device and ROM; reports from other devices are welcome (see below).
+**Status:** Latest release `v0.4.0` (modern libxposed API; requires an LSPosed host with API 102+). Verified by the maintainer on one device and ROM; reports from other devices are welcome (see below).
 
 ## What it does
 
@@ -121,7 +121,7 @@ PixelMM is verified only on the device and ROM listed under "Tested on" above. T
 3. Open the **LSPosed log**, filter by `PixelMM`, and copy the `PixelMM:` lines. The important one is the summary, for example:
 
    ```
-   PixelMM: summary 3/3 attached version=0.3.2 sdk=33 build=TKQ1.221114.001 release-keys incremental=V816.0.11.0.TGKMIXM profile=baseline
+   PixelMM: summary 3/3 attached version=0.4.0 sdk=33 build=TKQ1.221114.001 release-keys incremental=V816.0.11.0.TGKMIXM profile=baseline
    PixelMM: panel summary 2/2 attached
    ```
 
