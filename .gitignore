@@ -1,8 +1,4 @@
 *.apk
-out_jadx/
-deviceinfo*.txt
-results*.txt
-share*.txt
 build/
 .gradle/
 local.properties
