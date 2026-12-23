@@ -16,7 +16,6 @@
 
 package com.sabinaya.pixelmm;
 
-import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.Log;
 
@@ -32,14 +31,23 @@ public class ModernHook extends XposedModule {
     /** Last settings read successfully, so a prefs error does not force both surfaces back on. */
     private static volatile boolean[] lastSettings;
 
+    /**
+     * SystemUI classloader from the ready callback. A hot reload creates a new
+     * module generation, so neither static nor instance fields carry over; the
+     * loader is handed to the next generation as the saved instance state.
+     */
+    private volatile ClassLoader systemUiClassLoader;
+
     @Override
     public void onPackageReady(PackageReadyParam param) {
         try {
             if (!"com.android.systemui".equals(param.getPackageName())) return;
 
+            systemUiClassLoader = param.getClassLoader();
             setDiagLogger();
             Diag.log("loaded in " + param.getPackageName());
 
+            SystemUiModule.resetForGeneration();
             boolean[] settings = readSettings();
             SystemUiModule.install(param.getClassLoader(), this, settings[0], settings[1]);
         } catch (Throwable t) {
@@ -52,6 +60,14 @@ public class ModernHook extends XposedModule {
 
     @Override
     public boolean onHotReloading(HotReloadingParam param) {
+        // The new generation gets a fresh instance, so hand the SystemUI
+        // classloader over as saved state instead of hidden reflection.
+        if (systemUiClassLoader != null) {
+            try {
+                param.setSavedInstanceState(systemUiClassLoader);
+            } catch (Throwable ignored) {
+            }
+        }
         return true;
     }
 
@@ -66,12 +82,21 @@ public class ModernHook extends XposedModule {
             }
             setDiagLogger();
             Diag.log("hot reloaded, retired " + param.getOldHookHandles().size() + " old hooks");
-            Object app = Class.forName("android.app.ActivityThread")
-                    .getMethod("currentApplication").invoke(null);
-            if (app instanceof Context) {
-                boolean[] settings = readSettings();
-                SystemUiModule.install(((Context) app).getClassLoader(), this, settings[0], settings[1]);
+
+            ClassLoader cl = systemUiClassLoader;
+            if (cl == null && param.getSavedInstanceState() instanceof ClassLoader) {
+                cl = (ClassLoader) param.getSavedInstanceState();
             }
+            if (cl == null) {
+                // No ready callback ran in this process generation; there is no safe
+                // classloader to reinstall into, so stay unhooked rather than guess.
+                Diag.log("hot reload skipped, SystemUI classloader is not available");
+                return;
+            }
+            systemUiClassLoader = cl;
+            SystemUiModule.resetForGeneration();
+            boolean[] settings = readSettings();
+            SystemUiModule.install(cl, this, settings[0], settings[1]);
         } catch (Throwable t) {
             try {
                 log(Log.ERROR, "PixelMM", "hook=install failed target=ModernHook.onHotReloaded", t);

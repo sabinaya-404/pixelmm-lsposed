@@ -111,14 +111,19 @@ final class Diag {
         return ONCE_KEYS.add(key);
     }
 
-    /** Test-only: clears the de-duplication and status state between tests. */
-    static void resetForTest() {
+    /** Starts a fresh generation so dedupe keys and last status do not leak across reloads. */
+    static void resetForGeneration() {
         ONCE_KEYS.clear();
         coreAttached = -1;
         coreTotal = 0;
         panelAttached = -1;
         panelTotal = 0;
         lastFailure = null;
+    }
+
+    /** Test-only: clears the de-duplication and status state between tests. */
+    static void resetForTest() {
+        resetForGeneration();
     }
 
     private static String describe(Throwable t) {

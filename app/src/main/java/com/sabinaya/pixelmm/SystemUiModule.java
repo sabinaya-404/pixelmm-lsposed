@@ -27,6 +27,14 @@ final class SystemUiModule {
     private SystemUiModule() {
     }
 
+    /** Per-generation state that must not leak from one install into the next. */
+    static void resetForGeneration() {
+        PADDED.clear();
+        FailureGuard.resetForGeneration();
+        Diag.resetForGeneration();
+        MiPlayHooks.resetForGeneration();
+    }
+
     static void install(ClassLoader cl, XposedInterface xposed,
                         boolean mediaCards, boolean controlCenter) {
         int attached = 0;

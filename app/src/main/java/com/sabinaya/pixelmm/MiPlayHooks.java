@@ -27,6 +27,12 @@ final class MiPlayHooks {
     private MiPlayHooks() {
     }
 
+    /** A reload retires the old hooks, so the panel hooks must be installable again. */
+    static synchronized void resetForGeneration() {
+        seekBarHooked = false;
+        updateButtonHooked = false;
+    }
+
     static void installCapture(ClassLoader cl, XposedInterface xposed) {
         try {
             Class<?> factoryCls = Reflect.findClass(

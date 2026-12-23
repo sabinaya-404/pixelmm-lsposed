@@ -37,9 +37,14 @@ final class FailureGuard {
         FAILURES.remove(hook);
     }
 
-    /** Test-only: clears all failure counts and disabled hooks between tests. */
-    static void resetForTest() {
+    /** Starts a fresh generation: no hook starts disabled after an install or hot reload. */
+    static void resetForGeneration() {
         FAILURES.clear();
         DISABLED.clear();
+    }
+
+    /** Test-only: clears all failure counts and disabled hooks between tests. */
+    static void resetForTest() {
+        resetForGeneration();
     }
 }
