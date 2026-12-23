@@ -22,7 +22,7 @@ Build: V816.0.11.0.TGKMIXM (Xiaomi.eu HyperOS 1, Android 13). Names come from th
 
 The fields and methods used by the frequently called hooks (onChanged and draw) are looked up once at setup. The hooks still read fields and call setAnimate through reflection, which is cheap at this call rate. Every hook body is wrapped in try/catch. Failures in the frequently called hooks are logged once per hook. Failures at setup or when a card is created are logged each time, which is rare.
 
-Verified on the notification shade and lock screen. Control Center is not covered: its media card comes from a separate plugin APK.
+Verified on the notification shade and lock screen. The Control Center media card comes from a separate plugin APK: the expanded detail panel is covered by the MiPlay hooks (see control-center.md), and the collapsed tile has no progress bar.
 
 ## Why the ends were flat
 

@@ -6,10 +6,29 @@ Versions follow SemVer; release builds are published under
 
 ## [Unreleased]
 
+- Settings screen with switches for the media cards (lock screen and shade)
+  and the expanded Control Center panel, backed by the module's remote
+  preferences.
+- Hot reload support: after a module update, old hooks are retired and
+  reinstalled without rebooting.
+- The settings screen shows hook status and can copy a diagnostic report
+  (version, device, SDK, profile, build, settings) to the clipboard.
+- Restart SystemUI button in settings, behind a confirmation dialog. It needs
+  root access.
 - Requires an LSPosed host with API 102. The old 101 minimum was untested, and
   hot reload is a 102 feature.
+- Build against SDK 37 and libxposed service 102.
 - Skip seekbar padding when the SquigglyProgress stroke width is zero, so a
   bar is not marked padded and never retried.
+- Reset the runtime breaker after a successful frame of the per-frame
+  round-cap hook, so only consecutive failures disable it.
+- Give each expanded Control Center hook its own breaker bucket.
+- Keep the last settings when remote preferences fail to read.
+- Log the settings source and values at load.
+- Report the expanded Control Center hook summary separately and derive the
+  core hook total.
+- Internal: enable R8 shrinking for release builds, and have CI verify the
+  shrunk APK keeps the Xposed entry and metadata.
 
 ## [0.3.2] - 2026-12-16
 

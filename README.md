@@ -83,7 +83,7 @@ Requires Magisk with Zygisk enabled and LSPosed (Zygisk build).
 
 ### Build from source
 
-Requires JDK 17 and the Android SDK (platform 36).
+Requires JDK 17 and the Android SDK (platform 37.0).
 
 ```bash
 git clone https://github.com/sabinaya-404/pixelmm-lsposed.git
