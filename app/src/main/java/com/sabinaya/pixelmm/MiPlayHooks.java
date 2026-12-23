@@ -21,6 +21,14 @@ import io.github.libxposed.api.XposedInterface;
  */
 final class MiPlayHooks {
 
+    // Panel squiggle setup, mirroring SeekBarObserver's dimens (dp, scaled by density).
+    private static final float WAVE_LENGTH_DP = 20f;
+    private static final float LINE_AMPLITUDE_DP = 1.5f;
+    private static final float PHASE_SPEED_DP = 8f;
+    private static final float STROKE_WIDTH_DP = 2f;
+    private static final int PANEL_COLOR = 0xFFFFFFFF;
+    private static final int PANEL_ALPHA = 255;
+
     private static volatile boolean seekBarHooked;
     private static volatile boolean updateButtonHooked;
 
@@ -129,11 +137,11 @@ final class MiPlayHooks {
                                 // on the dark panel instead of default black.
                                 Drawable d = (Drawable) squigglyCtor.newInstance();
                                 float density = bar.getContext().getResources().getDisplayMetrics().density;
-                                setWaveLength.invoke(d, 20f * density);
-                                setLineAmplitude.invoke(d, 1.5f * density);
-                                setPhaseSpeed.invoke(d, 8f * density);
-                                setStrokeWidth.invoke(d, 2f * density);
-                                updateColors.invoke(d, 0xFFFFFFFF, 255);
+                                setWaveLength.invoke(d, WAVE_LENGTH_DP * density);
+                                setLineAmplitude.invoke(d, LINE_AMPLITUDE_DP * density);
+                                setPhaseSpeed.invoke(d, PHASE_SPEED_DP * density);
+                                setStrokeWidth.invoke(d, STROKE_WIDTH_DP * density);
+                                updateColors.invoke(d, PANEL_COLOR, PANEL_ALPHA);
                                 bar.setProgressDrawable(d);
                                 boolean playing = (Boolean) isLocalPlaying.invoke(fInstance.get(null));
                                 setAnimate.invoke(d, playing);
