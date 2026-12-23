@@ -74,25 +74,29 @@ public class ModernHook extends XposedModule {
     @Override
     public void onHotReloaded(HotReloadedParam param) {
         try {
+            setDiagLogger();
+
+            // Resolve the SystemUI classloader before retiring anything. If it is
+            // unavailable, the old hooks stay in place instead of leaving SystemUI
+            // silently unhooked until the next restart.
+            ClassLoader cl = systemUiClassLoader;
+            if (cl == null && param.getSavedInstanceState() instanceof ClassLoader) {
+                cl = (ClassLoader) param.getSavedInstanceState();
+            }
+            if (cl == null) {
+                Diag.fail("install", "ModernHook.onHotReloaded",
+                        new IllegalStateException("SystemUI classloader is not available"));
+                return;
+            }
+
             for (XposedInterface.HookHandle handle : param.getOldHookHandles()) {
                 try {
                     handle.unhook();
                 } catch (Throwable ignored) {
                 }
             }
-            setDiagLogger();
             Diag.log("hot reloaded, retired " + param.getOldHookHandles().size() + " old hooks");
 
-            ClassLoader cl = systemUiClassLoader;
-            if (cl == null && param.getSavedInstanceState() instanceof ClassLoader) {
-                cl = (ClassLoader) param.getSavedInstanceState();
-            }
-            if (cl == null) {
-                // No ready callback ran in this process generation; there is no safe
-                // classloader to reinstall into, so stay unhooked rather than guess.
-                Diag.log("hot reload skipped, SystemUI classloader is not available");
-                return;
-            }
             systemUiClassLoader = cl;
             SystemUiModule.resetForGeneration();
             boolean[] settings = readSettings();
