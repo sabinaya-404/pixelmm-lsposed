@@ -115,10 +115,12 @@ public class ModernHook extends XposedModule {
         boolean controlCenter = true;
         String source = "defaults (no prefs)";
         try {
-            SharedPreferences prefs = getRemotePreferences("settings");
+            SharedPreferences prefs = getRemotePreferences(SettingsKeys.REMOTE_PREFS);
             if (prefs != null) {
-                mediaCards = prefs.getBoolean("media_cards", true);
-                controlCenter = prefs.getBoolean("controlcenter", true);
+                mediaCards = prefs.getBoolean(SettingsKeys.MEDIA_CARDS,
+                        SettingsKeys.DEFAULT_MEDIA_CARDS);
+                controlCenter = prefs.getBoolean(SettingsKeys.CONTROL_CENTER,
+                        SettingsKeys.DEFAULT_CONTROL_CENTER);
                 source = "prefs";
                 lastSettings = new boolean[]{mediaCards, controlCenter};
             }

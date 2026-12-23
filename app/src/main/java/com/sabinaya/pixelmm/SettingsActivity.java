@@ -69,8 +69,10 @@ public final class SettingsActivity extends Activity {
         subtitle.setLayoutParams(subtitleParams);
         root.addView(subtitle);
 
-        mediaCardsSwitch = switchRow(root, getString(R.string.settings_media_cards), "media_cards");
-        controlCenterSwitch = switchRow(root, getString(R.string.settings_control_center), "controlcenter");
+        mediaCardsSwitch = switchRow(root, getString(R.string.settings_media_cards),
+                SettingsKeys.MEDIA_CARDS);
+        controlCenterSwitch = switchRow(root, getString(R.string.settings_control_center),
+                SettingsKeys.CONTROL_CENTER);
 
         statusView = new TextView(this);
         statusView.setTextColor(secondary);
@@ -129,8 +131,9 @@ public final class SettingsActivity extends Activity {
                 return;
             }
             try {
-                service.getRemotePreferences("settings").edit().putBoolean(key, checked).apply();
-                if ("media_cards".equals(key)) {
+                service.getRemotePreferences(SettingsKeys.REMOTE_PREFS)
+                        .edit().putBoolean(key, checked).apply();
+                if (SettingsKeys.MEDIA_CARDS.equals(key)) {
                     currentMediaCards = checked;
                 } else {
                     currentControlCenter = checked;
@@ -147,13 +150,15 @@ public final class SettingsActivity extends Activity {
 
     private void refreshSwitches() {
         XposedService service = PixelMmApp.service();
-        boolean mediaCards = true;
-        boolean controlCenter = true;
+        boolean mediaCards = SettingsKeys.DEFAULT_MEDIA_CARDS;
+        boolean controlCenter = SettingsKeys.DEFAULT_CONTROL_CENTER;
         if (service != null) {
             try {
-                SharedPreferences prefs = service.getRemotePreferences("settings");
-                mediaCards = prefs.getBoolean("media_cards", true);
-                controlCenter = prefs.getBoolean("controlcenter", true);
+                SharedPreferences prefs = service.getRemotePreferences(SettingsKeys.REMOTE_PREFS);
+                mediaCards = prefs.getBoolean(SettingsKeys.MEDIA_CARDS,
+                        SettingsKeys.DEFAULT_MEDIA_CARDS);
+                controlCenter = prefs.getBoolean(SettingsKeys.CONTROL_CENTER,
+                        SettingsKeys.DEFAULT_CONTROL_CENTER);
             } catch (Throwable ignored) {
             }
         }
