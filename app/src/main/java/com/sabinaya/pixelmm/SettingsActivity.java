@@ -78,7 +78,7 @@ public final class SettingsActivity extends Activity {
         root.addView(statusView);
 
         Button copyReport = new Button(this);
-        copyReport.setText("Copy diagnostic report");
+        copyReport.setText(R.string.settings_copy_device_report);
         LinearLayout.LayoutParams copyParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         copyParams.topMargin = pad / 2;
@@ -158,8 +158,8 @@ public final class SettingsActivity extends Activity {
         if (statusView != null) {
             // Remote prefs are read-only inside the hooked process, so hooks cannot
             // write their status back here; the summary lines live in LSPosed logs.
-            statusView.setText("Hook status: " + DiagnosticsReport.NO_STATUS
-                    + " (" + DiagnosticsReport.STATUS_HINT + ")");
+            statusView.setText(getString(R.string.settings_hook_status_unknown,
+                    DiagnosticsReport.STATUS_HINT));
         }
         updatingSwitches = true;
         try {
@@ -179,12 +179,10 @@ public final class SettingsActivity extends Activity {
                 Build.DISPLAY,
                 Build.VERSION.INCREMENTAL,
                 currentMediaCards,
-                currentControlCenter,
-                DiagnosticsReport.NO_STATUS,
-                "n/a");
+                currentControlCenter);
         ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
-        clipboard.setPrimaryClip(ClipData.newPlainText("PixelMM diagnostics", report));
-        toast("Diagnostic report copied.");
+        clipboard.setPrimaryClip(ClipData.newPlainText("PixelMM device report", report));
+        toast(getString(R.string.settings_device_report_copied));
     }
 
     private void confirmRestartSystemUi() {

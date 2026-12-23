@@ -13,4 +13,7 @@
     <string name="settings_restart_failed">Restart failed: %1$s</string>
     <string name="settings_restart_denied">root access denied, allow PixelMM in Magisk and try again</string>
     <string name="settings_restart_timeout">timed out after 10 seconds</string>
+    <string name="settings_copy_device_report">Copy device report</string>
+    <string name="settings_hook_status_unknown">Hook status: unknown (%1$s)</string>
+    <string name="settings_device_report_copied">Device report copied.</string>
 </resources>

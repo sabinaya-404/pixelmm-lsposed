@@ -21,23 +21,8 @@ final class Diag {
 
     private static volatile Logger logger;
 
-    /** Last reported hook counts; -1 until the first report, shown as "not reported". */
-    private static volatile int coreAttached = -1;
-    private static volatile int coreTotal;
-    private static volatile int panelAttached = -1;
-    private static volatile int panelTotal;
-    private static volatile String lastFailure;
-
     static void setLogger(Logger logger) {
         Diag.logger = logger;
-    }
-
-    /** One-line status snapshot for the settings screen, or "not reported" before any hook ran. */
-    static String statusLine() {
-        String core = coreAttached < 0 ? "not reported" : coreAttached + "/" + coreTotal;
-        String panel = panelAttached < 0 ? "not reported" : panelAttached + "/" + panelTotal;
-        String failure = lastFailure == null ? "none" : lastFailure;
-        return "core=" + core + " panel=" + panel + " lastFailure=" + failure;
     }
 
     private Diag() {
@@ -48,7 +33,6 @@ final class Diag {
     }
 
     static void fail(String hook, String target, Throwable t) {
-        lastFailure = "hook=" + hook + " target=" + target + " exception=" + describe(t);
         log("hook=" + hook + " failed target=" + target + " exception=" + describe(t));
         log(t);
     }
@@ -60,8 +44,6 @@ final class Diag {
     }
 
     static void summary(int attached, int total) {
-        coreAttached = attached;
-        coreTotal = total;
         log("summary " + attached + "/" + total + " attached"
                 + " version=" + BuildConfig.VERSION_NAME
                 + " sdk=" + Build.VERSION.SDK_INT
@@ -72,8 +54,6 @@ final class Diag {
 
     /** The expanded Control Center hooks install later than the core ones, so they report apart. */
     static void panelSummary(int attached, int total) {
-        panelAttached = attached;
-        panelTotal = total;
         log("panel summary " + attached + "/" + total + " attached");
     }
 
@@ -111,14 +91,9 @@ final class Diag {
         return ONCE_KEYS.add(key);
     }
 
-    /** Starts a fresh generation so dedupe keys and last status do not leak across reloads. */
+    /** Starts a fresh generation so dedupe keys do not leak across reloads. */
     static void resetForGeneration() {
         ONCE_KEYS.clear();
-        coreAttached = -1;
-        coreTotal = 0;
-        panelAttached = -1;
-        panelTotal = 0;
-        lastFailure = null;
     }
 
     /** Test-only: clears the de-duplication and status state between tests. */

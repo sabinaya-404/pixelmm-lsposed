@@ -1,9 +1,7 @@
 package com.sabinaya.pixelmm;
 
-/** Builds the plain-text diagnostic report users paste into bug reports. */
+/** Builds the plain-text device report users paste into bug reports. */
 final class DiagnosticsReport {
-
-    static final String NO_STATUS = "unknown";
 
     static final String STATUS_HINT =
             "paste the PixelMM summary lines from LSPosed Manager logs";
@@ -13,11 +11,9 @@ final class DiagnosticsReport {
 
     static String build(String version, String device, int sdk, String profile,
                         String buildDisplay, String incremental,
-                        boolean mediaCards, boolean controlCenter,
-                        String hookStatus, String statusUpdatedAt) {
-        String status = hookStatus == null || hookStatus.isEmpty() ? NO_STATUS : hookStatus;
+                        boolean mediaCards, boolean controlCenter) {
         StringBuilder report = new StringBuilder();
-        report.append("PixelMM diagnostics\n");
+        report.append("PixelMM device report\n");
         report.append("version=").append(version).append('\n');
         report.append("device=").append(device).append('\n');
         report.append("sdk=").append(sdk).append('\n');
@@ -26,12 +22,7 @@ final class DiagnosticsReport {
         report.append("incremental=").append(incremental).append('\n');
         report.append("media_cards=").append(mediaCards).append('\n');
         report.append("controlcenter=").append(controlCenter).append('\n');
-        report.append("hooks=").append(status);
-        if (NO_STATUS.equals(status)) {
-            report.append(" (").append(STATUS_HINT).append(')');
-        }
-        report.append('\n');
-        report.append("statusUpdatedAt=").append(statusUpdatedAt);
+        report.append("hooks=unknown (").append(STATUS_HINT).append(')');
         return report.toString();
     }
 }
