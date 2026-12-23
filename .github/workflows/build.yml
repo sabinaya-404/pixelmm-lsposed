@@ -57,6 +57,17 @@ jobs:
           } > local.properties
           ./gradlew assembleRelease --no-daemon
 
+      - name: Verify the manifest keeps the settings entry points
+        run: |
+          MANIFEST=$(aapt2 dump xmltree --file AndroidManifest.xml app/build/outputs/apk/debug/app-debug.apk)
+          echo "$MANIFEST" | grep -q "com.sabinaya.pixelmm.SettingsActivity" \
+            || { echo "SettingsActivity missing from the manifest"; exit 1; }
+          echo "$MANIFEST" | grep -q "de.robv.android.xposed.category.MODULE_SETTINGS" \
+            || { echo "MODULE_SETTINGS category missing from the manifest"; exit 1; }
+          echo "$MANIFEST" | grep -q "com.sabinaya.pixelmm.ComposePreviewActivity" \
+            && { echo "Compose preview activity leaked into the release manifest"; exit 1; } || true
+          echo "Manifest entry points verified"
+
       - name: Verify the shrunk APK keeps the Xposed entry
         run: |
           APK=app/build/outputs/apk/release/app-release.apk
@@ -78,6 +89,17 @@ jobs:
           "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/36.0.0/dexdump" \
             "$RUNNER_TEMP/apk/classes.dex" | grep -F "Class descriptor  : 'L$ENTRY;'"
           echo "Xposed entry L$ENTRY; is present in the shrunk dex"
+
+          BADGING=$("${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/36.0.0/aapt2" dump badging "$APK")
+          echo "$BADGING" | grep -q "versionName='0.4.0'" \
+            || { echo "Unexpected versionName in the release APK"; exit 1; }
+          echo "$BADGING" | grep -q "compileSdkVersion='37'" \
+            || { echo "Release APK was not compiled against SDK 37"; exit 1; }
+          if "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/36.0.0/dexdump" \
+               "$RUNNER_TEMP/apk/classes.dex" | grep -q "ComposePreviewActivity"; then
+            echo "Compose preview activity leaked into the release dex"; exit 1
+          fi
+          echo "Release APK version and contents verified"
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v7
