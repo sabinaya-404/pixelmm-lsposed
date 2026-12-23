@@ -59,7 +59,8 @@ jobs:
 
       - name: Verify the manifest keeps the settings entry points
         run: |
-          MANIFEST=$(aapt2 dump xmltree --file AndroidManifest.xml app/build/outputs/apk/debug/app-debug.apk)
+          AAPT2="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/36.0.0/aapt2"
+          MANIFEST=$("$AAPT2" dump xmltree --file AndroidManifest.xml app/build/outputs/apk/debug/app-debug.apk)
           echo "$MANIFEST" | grep -q "com.sabinaya.pixelmm.SettingsActivity" \
             || { echo "SettingsActivity missing from the manifest"; exit 1; }
           echo "$MANIFEST" | grep -q "de.robv.android.xposed.category.MODULE_SETTINGS" \
