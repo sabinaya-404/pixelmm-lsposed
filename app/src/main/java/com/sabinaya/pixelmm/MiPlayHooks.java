@@ -121,7 +121,13 @@ final class MiPlayHooks {
             Method updateColors = Reflect.findMethod(squiggly, "updateColors", int.class, int.class);
             Method updatePlayButton = Reflect.findMethod(headerCls, "updatePlayButton");
             Field fSeekBar = Reflect.findField(headerCls, "seekBar");
-            Field fInstance = Reflect.findField(viewModelCls, "INSTANCE");
+            // Xiaomi exposes the view model as INSTANCE today; fall back to a
+            // getInstance() accessor if a future ROM moves it there. Resolved
+            // lazily in the callbacks: touching the field during install would
+            // initialize the class too early and break the plugin loader.
+            Field fInstance = findInstanceField(viewModelCls);
+            Method getInstance = fInstance == null
+                    ? Reflect.findMethod(viewModelCls, "getInstance") : null;
             Method isLocalPlaying = Reflect.findMethod(viewModelCls, "isLocalPlaying");
 
             if (!seekBarHooked) {
@@ -143,7 +149,8 @@ final class MiPlayHooks {
                                 setStrokeWidth.invoke(d, STROKE_WIDTH_DP * density);
                                 updateColors.invoke(d, PANEL_COLOR, PANEL_ALPHA);
                                 bar.setProgressDrawable(d);
-                                boolean playing = (Boolean) isLocalPlaying.invoke(fInstance.get(null));
+                                boolean playing = (Boolean) isLocalPlaying.invoke(
+                                        resolveViewModel(fInstance, getInstance));
                                 setAnimate.invoke(d, playing);
                             }
                         } catch (Throwable t) {
@@ -164,7 +171,8 @@ final class MiPlayHooks {
                             SeekBar bar = (SeekBar) fSeekBar.get(chain.getThisObject());
                             Drawable d = bar.getProgressDrawable();
                             if (squiggly.isInstance(d)) {
-                                boolean playing = (Boolean) isLocalPlaying.invoke(fInstance.get(null));
+                                boolean playing = (Boolean) isLocalPlaying.invoke(
+                                        resolveViewModel(fInstance, getInstance));
                                 setAnimate.invoke(d, playing);
                             }
                         } catch (Throwable t) {
@@ -184,5 +192,19 @@ final class MiPlayHooks {
                     "com.android.systemui.MiPlaySeekBar via plugin classloader", t);
         }
         Diag.panelSummary((seekBarHooked ? 1 : 0) + (updateButtonHooked ? 1 : 0), 2);
+    }
+
+    /** The INSTANCE field if present; null means the caller should try getInstance(). */
+    private static Field findInstanceField(Class<?> viewModelCls) {
+        try {
+            return Reflect.findField(viewModelCls, "INSTANCE");
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private static Object resolveViewModel(Field fInstance, Method getInstance) throws Exception {
+        if (fInstance != null) return fInstance.get(null);
+        return getInstance.invoke(null);
     }
 }
