@@ -12,4 +12,5 @@
     <string name="settings_restart_started">Restarting SystemUI…</string>
     <string name="settings_restart_failed">Restart failed: %1$s</string>
     <string name="settings_restart_denied">root access denied, allow PixelMM in Magisk and try again</string>
+    <string name="settings_restart_timeout">timed out after 10 seconds</string>
 </resources>

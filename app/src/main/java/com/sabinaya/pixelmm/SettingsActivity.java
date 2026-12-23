@@ -16,7 +16,13 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.io.BufferedReader;
+import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import io.github.libxposed.service.XposedService;
 
@@ -191,35 +197,83 @@ public final class SettingsActivity extends Activity {
                 .show();
     }
 
+    private final ExecutorService restartExecutor =
+            Executors.newSingleThreadExecutor(r -> {
+                Thread thread = new Thread(r, "pixelmm-restart-systemui");
+                thread.setDaemon(true);
+                return thread;
+            });
+
+    private volatile Future<?> restartFuture;
+
     private void restartSystemUi() {
-        new Thread(() -> {
-            String error = null;
-            try {
-                // SystemUI is a persistent system app, so the system restarts it after the kill.
-                Process process = Runtime.getRuntime().exec(new String[]{
-                        "su", "-c",
-                        "killall com.android.systemui || pkill -f com.android.systemui"});
-                process.getOutputStream().close();
-                try (BufferedReader output = new BufferedReader(
-                        new InputStreamReader(process.getInputStream()))) {
-                    String line;
-                    StringBuilder text = new StringBuilder();
-                    while ((line = output.readLine()) != null) {
-                        text.append(line).append(' ');
-                    }
-                    if (text.length() > 0) error = text.toString().trim();
+        Future<?> previous = restartFuture;
+        if (previous != null && !previous.isDone()) {
+            return; // A restart is already running; ignore repeat taps.
+        }
+        restartFuture = restartExecutor.submit(() -> {
+            String message = runRestartCommand();
+            runOnUiThread(() -> {
+                if (!isDestroyed()) {
+                    Toast.makeText(this, message, Toast.LENGTH_LONG).show();
                 }
-                int exit = process.waitFor();
+            });
+            return null;
+        });
+    }
+
+    private String runRestartCommand() {
+        Process process = null;
+        String error = null;
+        try {
+            // SystemUI is a persistent system app, so the system restarts it after the kill.
+            process = new ProcessBuilder(
+                    "su", "-c",
+                    "killall com.android.systemui || pkill -f com.android.systemui")
+                    .redirectErrorStream(true)
+                    .start();
+            process.getOutputStream().close();
+            String output = readAll(process.getInputStream());
+            boolean finished = process.waitFor(10, TimeUnit.SECONDS);
+            if (!finished) {
+                process.destroyForcibly();
+                error = getString(R.string.settings_restart_timeout);
+            } else if (!output.isEmpty()) {
+                error = output;
+            } else if (process.exitValue() != 0) {
                 // A denied su request exits non-zero without running the command.
-                if (exit != 0 && error == null) error = getString(R.string.settings_restart_denied);
-            } catch (Throwable t) {
-                error = t.getMessage() == null ? t.toString() : t.getMessage();
+                error = getString(R.string.settings_restart_denied);
             }
-            String message = error == null
-                    ? getString(R.string.settings_restart_started)
-                    : getString(R.string.settings_restart_failed, error);
-            runOnUiThread(() -> Toast.makeText(this, message, Toast.LENGTH_LONG).show());
-        }, "pixelmm-restart-systemui").start();
+        } catch (Throwable t) {
+            error = t.getMessage() == null ? t.toString() : t.getMessage();
+        } finally {
+            if (process != null && process.isAlive()) {
+                process.destroyForcibly();
+            }
+        }
+        return error == null
+                ? getString(R.string.settings_restart_started)
+                : getString(R.string.settings_restart_failed, error);
+    }
+
+    private static String readAll(InputStream input) throws Exception {
+        StringBuilder text = new StringBuilder();
+        try (BufferedReader reader = new BufferedReader(
+                new InputStreamReader(input, StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                text.append(line).append(' ');
+            }
+        }
+        return text.toString().trim();
+    }
+
+    @Override
+    protected void onDestroy() {
+        Future<?> future = restartFuture;
+        if (future != null) future.cancel(true);
+        restartExecutor.shutdownNow();
+        super.onDestroy();
     }
 
     private void toast(String message) {
