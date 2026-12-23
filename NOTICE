@@ -1,0 +1,11 @@
+PixelMM
+Copyright 2026 Sabinaya Khadka
+
+PixelMM is licensed under the Apache License, Version 2.0. See the LICENSE
+file in this repository for the full terms.
+
+PixelMM hooks HyperOS SystemUI at runtime and uses the SquigglyProgress
+class already shipped in the device's SystemUI. It does not contain Google
+or Xiaomi code. Google's design is from the Android Open Source Project;
+Pixel is a Google trademark. This project is not affiliated with Xiaomi or
+Google.

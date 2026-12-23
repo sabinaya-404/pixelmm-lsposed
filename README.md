@@ -155,6 +155,6 @@ How the media card works and how the hooks were found is written up in `docs/res
 
 The squiggly progress bar is Google's design from the Android Open Source Project. This repository does not contain that code. The module uses the copy already shipped in the device's SystemUI, through reflection.
 
-The module's own code is licensed under Apache-2.0 (see `LICENSE`).
+The module's own code is Copyright 2026 Sabinaya Khadka and is licensed under Apache-2.0 (see `LICENSE` and `NOTICE`). Contributions are accepted under the same license; see `CONTRIBUTING.md`.
 
 This project is not affiliated with Xiaomi or Google, and Pixel is a Google trademark. Use it at your own risk, and back up your boot image before making system changes.
