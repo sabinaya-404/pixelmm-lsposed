@@ -16,4 +16,8 @@
     <string name="settings_copy_device_report">Copy device report</string>
     <string name="settings_hook_status_unknown">Hook status: unknown (%1$s)</string>
     <string name="settings_device_report_copied">Device report copied.</string>
+    <string name="settings_open_from_manager">Open these settings from LSPosed Manager so changes can sync.</string>
+    <string name="settings_saved">Saved. Restart SystemUI to apply.</string>
+    <string name="settings_save_failed">Could not save: %1$s</string>
+    <string name="settings_clip_label">PixelMM device report</string>
 </resources>

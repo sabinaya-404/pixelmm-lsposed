@@ -5,7 +5,7 @@ import android.app.AlertDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.SharedPreferences;
-import android.graphics.Color;
+import android.content.res.TypedArray;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -43,21 +43,25 @@ public final class SettingsActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        int background = themeColor(android.R.attr.windowBackground);
+        int foreground = themeColor(android.R.attr.textColorPrimary);
+        int secondary = themeColor(android.R.attr.textColorSecondary);
+
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.parseColor("#202124"));
+        root.setBackgroundColor(background);
         int pad = (int) (24 * getResources().getDisplayMetrics().density);
         root.setPadding(pad, pad, pad, pad);
 
         TextView title = new TextView(this);
         title.setText(R.string.settings_title);
-        title.setTextColor(Color.WHITE);
+        title.setTextColor(foreground);
         title.setTextSize(28);
         root.addView(title);
 
         TextView subtitle = new TextView(this);
         subtitle.setText(R.string.settings_subtitle);
-        subtitle.setTextColor(Color.parseColor("#BDBDBD"));
+        subtitle.setTextColor(secondary);
         subtitle.setTextSize(16);
         LinearLayout.LayoutParams subtitleParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -69,7 +73,7 @@ public final class SettingsActivity extends Activity {
         controlCenterSwitch = switchRow(root, getString(R.string.settings_control_center), "controlcenter");
 
         statusView = new TextView(this);
-        statusView.setTextColor(Color.parseColor("#BDBDBD"));
+        statusView.setTextColor(secondary);
         statusView.setTextSize(14);
         LinearLayout.LayoutParams statusParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -109,7 +113,7 @@ public final class SettingsActivity extends Activity {
     private Switch switchRow(LinearLayout root, String label, String key) {
         Switch toggle = new Switch(this);
         toggle.setText(label);
-        toggle.setTextColor(Color.WHITE);
+        toggle.setTextColor(themeColor(android.R.attr.textColorPrimary));
         toggle.setTextSize(18);
         toggle.setGravity(Gravity.START);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
@@ -120,7 +124,7 @@ public final class SettingsActivity extends Activity {
             if (updatingSwitches) return;
             XposedService service = PixelMmApp.service();
             if (service == null) {
-                toast("Open these settings from LSPosed Manager so changes can sync.");
+                toast(getString(R.string.settings_open_from_manager));
                 refreshSwitches();
                 return;
             }
@@ -131,9 +135,9 @@ public final class SettingsActivity extends Activity {
                 } else {
                     currentControlCenter = checked;
                 }
-                toast("Saved. Restart SystemUI to apply.");
+                toast(getString(R.string.settings_saved));
             } catch (Throwable t) {
-                toast("Could not save: " + t.getMessage());
+                toast(getString(R.string.settings_save_failed, String.valueOf(t.getMessage())));
                 refreshSwitches();
             }
         });
@@ -181,7 +185,7 @@ public final class SettingsActivity extends Activity {
                 currentMediaCards,
                 currentControlCenter);
         ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
-        clipboard.setPrimaryClip(ClipData.newPlainText("PixelMM device report", report));
+        clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.settings_clip_label), report));
         toast(getString(R.string.settings_device_report_copied));
     }
 
@@ -272,6 +276,15 @@ public final class SettingsActivity extends Activity {
         if (future != null) future.cancel(true);
         restartExecutor.shutdownNow();
         super.onDestroy();
+    }
+
+    private int themeColor(int attr) {
+        TypedArray array = obtainStyledAttributes(new int[]{attr});
+        try {
+            return array.getColor(0, 0);
+        } finally {
+            array.recycle();
+        }
     }
 
     private void toast(String message) {
